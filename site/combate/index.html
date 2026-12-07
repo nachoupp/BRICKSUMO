@@ -102,6 +102,42 @@
             </div>
 
             <!-- Scripts -->
+            <!-- Árbitro -->
+            <footer class="arbitro">
+                <div class="arb-principal">
+                    <button type="button" id="punto-azul" class="punto azul" title="Atajo: tecla A">
+                        <span class="p-nombre">AZUL</span>
+                        <span class="p-mas">+½</span>
+                        <span class="p-marca">lleva <b id="arb-azul">0</b></span>
+                    </button>
+                    <div class="arb-centro">
+                        <span class="arb-estado" id="arb-estado">PREPARADOS</span>
+                        <button type="button" id="hajime" class="principal gigante" title="Atajo: barra espaciadora">¡HAJIME!</button>
+                        <button type="button" id="pausa" disabled>Pausa</button>
+                    </div>
+                    <button type="button" id="punto-amarillo" class="punto amarillo" title="Atajo: tecla L">
+                        <span class="p-nombre">AMARILLO</span>
+                        <span class="p-mas">+½</span>
+                        <span class="p-marca">lleva <b id="arb-amarillo">0</b></span>
+                    </button>
+                </div>
+                <div class="arb-extra">
+                    <span class="etq">ÁRBITRO</span>
+                    <button type="button" id="deshacer" disabled>↩ Deshacer último punto</button>
+                    <button type="button" id="reiniciar">Reiniciar combate</button>
+                    <label class="duracion">Duración
+                        <select id="duracion">
+                            <option value="60">1 min</option>
+                            <option value="120" selected>2 min</option>
+                            <option value="180">3 min</option>
+                        </select>
+                    </label>
+                    <span class="etq">Atajos: A = azul · L = amarillo · Espacio = Hajime/Pausa · Z = deshacer</span>
+                    <span class="hueco"></span>
+                    <a href="../">Portada</a>
+                </div>
+            </footer>
+
             <details class="scripts" open>
                 <summary>SCRIPTS</summary>
                 <div class="fila">
@@ -148,25 +184,7 @@
                 </div>
             </dialog>
 
-            <!-- Árbitro -->
-            <footer class="arbitro">
-                <span class="etq">ÁRBITRO</span>
-                <button type="button" id="hajime" class="principal">¡HAJIME!</button>
-                <button type="button" id="pausa" disabled>Pausa</button>
-                <button type="button" id="punto-azul">+½ azul</button>
-                <button type="button" id="punto-amarillo">+½ amarillo</button>
-                <button type="button" id="deshacer" disabled>Deshacer</button>
-                <button type="button" id="reiniciar">Reiniciar</button>
-                <label class="duracion">Duración
-                    <select id="duracion">
-                        <option value="60">1 min</option>
-                        <option value="120" selected>2 min</option>
-                        <option value="180">3 min</option>
-                    </select>
-                </label>
-                <span class="hueco"></span>
-                <a href="../">Portada</a>
-            </footer>
+            
 
             <details class="registro">
                 <summary>Registro de los robots</summary>

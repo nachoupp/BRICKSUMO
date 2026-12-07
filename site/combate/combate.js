@@ -499,6 +499,12 @@ function pintarCombate() {
         $(`marcador-${id}`).textContent = formatoPuntos(combate.puntos[id]);
         poner(robots[id], 'puntos', `PUNTOS ${formatoPuntos(combate.puntos[id])}`);
     }
+    $('arb-estado').textContent = textos[combate.estado];
+    $('arb-azul').textContent = formatoPuntos(combate.puntos.azul);
+    $('arb-amarillo').textContent = formatoPuntos(combate.puntos.amarillo);
+    for (const id of ['azul', 'amarillo']) {
+        $(`punto-${id}`).disabled = combate.estado === 'fin' || combate.estado === 'cuenta';
+    }
     $('hajime').disabled = combate.estado === 'combate' || combate.estado === 'cuenta' || combate.estado === 'fin';
     $('pausa').disabled = combate.estado !== 'combate' && combate.estado !== 'pausa';
     $('pausa').textContent = combate.estado === 'pausa' ? 'Seguir' : 'Pausa';
@@ -597,6 +603,25 @@ $('pausa').addEventListener('click', () => {
 $('punto-azul').addEventListener('click', () => punto('azul'));
 $('punto-amarillo').addEventListener('click', () => punto('amarillo'));
 $('deshacer').addEventListener('click', deshacer);
+document.addEventListener('keyup', (e) => {
+    if (e.key === ' ' && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement)) e.preventDefault();
+});
+// Atajos de teclado del árbitro (no actúan al escribir en un campo)
+document.addEventListener('keydown', (e) => {
+    const t = e.target;
+    if (t instanceof HTMLElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName)) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (k === 'a') $('punto-azul').click();
+    else if (k === 'l') $('punto-amarillo').click();
+    else if (k === 'z') $('deshacer').click();
+    else if (k === ' ') {
+        e.preventDefault(); // evita que el espacio pulse el botón que tenga el foco
+        if (t instanceof HTMLButtonElement) t.blur();
+        if (!$('hajime').disabled) $('hajime').click();
+        else $('pausa').click();
+    }
+});
 $('reiniciar').addEventListener('click', reiniciar);
 $('duracion').addEventListener('change', () => {
     combate.restante = Number($('duracion').value);

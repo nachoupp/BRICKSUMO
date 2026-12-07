@@ -386,16 +386,106 @@ a {
 /* ---------- Árbitro ---------- */
 .arbitro {
     display: flex;
-    gap: 10px;
-    align-items: center;
-    flex-wrap: wrap;
+    flex-direction: column;
+    gap: 12px;
     border-top: 2px solid var(--madera);
     padding-top: 12px;
 }
 
+.arb-principal {
+    display: grid;
+    grid-template-columns: 1fr minmax(220px, 280px) 1fr;
+    gap: 14px;
+    align-items: stretch;
+}
+
+.arb-centro {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    justify-content: center;
+    text-align: center;
+}
+
+.arb-estado {
+    font-family: var(--titulo);
+    font-size: 22px;
+    letter-spacing: 2px;
+    color: var(--lima);
+}
+
+.arb-centro button {
+    min-height: 48px;
+    font-size: 18px;
+}
+
+.arb-centro .gigante {
+    min-height: 76px;
+    font-family: var(--titulo);
+    font-size: 34px;
+}
+
+.punto {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 150px;
+    border-radius: 18px;
+    border: 4px solid;
+    cursor: pointer;
+    font-family: var(--titulo);
+    color: #1c110a;
+    box-shadow: 0 6px 0 rgb(0 0 0 / 45%);
+    transition: transform 0.08s, box-shadow 0.08s;
+}
+
+.punto:active:not(:disabled) {
+    transform: translateY(5px);
+    box-shadow: 0 1px 0 rgb(0 0 0 / 45%);
+}
+
+.punto.azul {
+    background: var(--azul);
+    border-color: var(--azul-claro);
+}
+
+.punto.amarillo {
+    background: var(--amarillo);
+    border-color: var(--amarillo-claro);
+}
+
+.punto .p-nombre {
+    font-size: 24px;
+    letter-spacing: 3px;
+}
+
+.punto .p-mas {
+    font-size: 64px;
+    line-height: 1;
+}
+
+.punto .p-marca {
+    font-family: var(--numeros);
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.punto .p-marca b {
+    font-size: 24px;
+}
+
+.arb-extra {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
 .etq {
     font-size: 12px;
-    letter-spacing: 2px;
+    letter-spacing: 1px;
     color: var(--suave);
 }
 
@@ -431,6 +521,17 @@ a {
     font-family: var(--numeros);
     font-size: 12px;
     white-space: pre-wrap;
+}
+
+@media (max-width: 700px) {
+    .arb-principal {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .arb-centro {
+        grid-column: 1 / -1;
+        order: -1;
+    }
 }
 
 @media (max-width: 1000px) {
