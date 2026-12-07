@@ -11,6 +11,7 @@ import { Status, hasStatus } from '../../src/protocol/ble-pybricks.ts';
 import { HubSession } from '../../src/session/hub-session.ts';
 import { PROGRAMAS_REPO } from '../programas.js';
 import { subirPrograma } from '../subida.js';
+import { crearAjustes } from './ajustes.js';
 
 const $ = (id) => document.getElementById(id);
 const ui = {
@@ -39,6 +40,10 @@ const ui = {
 let device = null;
 let session = null;
 let ocupado = false;
+let enMarchaAntes = false;
+let colaOrdenes = Promise.resolve();
+let mediaLinea = '';
+let temporizadorLinea = 0;
 const decoder = new TextDecoder();
 const encoder = new TextEncoder();
 
@@ -63,6 +68,9 @@ function error(texto) {
     escribir(`✗ ${texto}\n`, 'err');
 }
 
+// Los ajustes en vivo mandan órdenes por la misma cola que la consola.
+const ajustes = crearAjustes({ enviar: (texto) => mandar(texto), sistema });
+
 // ---------- Estado de la interfaz ----------
 function actualizarBotones() {
     const conectado = session !== null;
@@ -73,6 +81,7 @@ function actualizarBotones() {
     ui.parar.disabled = !conectado;
     ui.orden.disabled = !conectado;
     ui.mandar.disabled = !conectado;
+    ajustes.habilitar(conectado);
 }
 
 function limpiarDatosHub() {
@@ -80,14 +89,44 @@ function limpiarDatosHub() {
     ui.firmware.textContent = '—';
     ui.programa.textContent = '—';
     ui.bateria.textContent = '—';
+    enMarchaAntes = false;
+    ajustes.alDesconectar();
+}
+
+// El hub manda texto en trozos: se junta por líneas para que los ajustes puedan leerlas.
+// Las líneas de los ajustes no se enseñan en la consola; el resto sí.
+function alTexto(texto) {
+    mediaLinea += texto;
+    const trozos = mediaLinea.split('\n');
+    mediaLinea = trozos.pop() ?? '';
+    for (const trozo of trozos) {
+        const linea = trozo.replace(/\r$/, '');
+        if (!ajustes.alLinea(linea)) {
+            escribir(`${linea}\n`);
+        }
+    }
+    // Una línea sin salto final (por ejemplo un print con end="") se enseña igualmente al poco rato.
+    window.clearTimeout(temporizadorLinea);
+    if (mediaLinea !== '') {
+        temporizadorLinea = window.setTimeout(() => {
+            escribir(mediaLinea);
+            mediaLinea = '';
+        }, 300);
+    }
 }
 
 function alEvento(evento) {
     if (evento.type === 'stdout') {
-        escribir(decoder.decode(evento.data, { stream: true }));
+        alTexto(decoder.decode(evento.data, { stream: true }));
     } else if (evento.type === 'status') {
         const enMarcha = hasStatus(evento.flags, Status.UserProgramRunning);
         ui.programa.textContent = enMarcha ? 'En marcha' : 'Parado';
+        if (enMarcha && !enMarchaAntes) {
+            ajustes.programaEnMarcha();
+        } else if (!enMarcha && enMarchaAntes) {
+            ajustes.programaParado();
+        }
+        enMarchaAntes = enMarcha;
         const baja = hasStatus(evento.flags, Status.BatteryLowVoltageWarning);
         ui.bateria.textContent = baja ? 'Baja: cárgala' : 'Bien';
     }
@@ -191,15 +230,11 @@ async function parar() {
 }
 
 // ---------- Órdenes por stdin ----------
-async function mandarOrden(evento) {
-    evento.preventDefault();
-    const texto = ui.orden.value.trim();
-    if (session === null || texto === '') {
+// Todas las órdenes (consola, ajustes y botones de prueba) salen por una sola cola,
+// para que no se mezclen dos envíos Bluetooth a la vez.
+async function escribirOrden(texto) {
+    if (session === null) {
         return;
-    }
-    ui.orden.value = '';
-    if (ui.programa.textContent !== 'En marcha') {
-        sistema('El programa no está en marcha: nadie responde a las órdenes. Pulsa «Enviar y ejecutar» y vuelve a probar.');
     }
     // Sin eco local: el programa del hub repite la orden al recibirla ("> ...").
     const datos = encoder.encode(`${texto}\n`);
@@ -212,6 +247,24 @@ async function mandarOrden(evento) {
     } catch (e) {
         error(e instanceof Error ? e.message : String(e));
     }
+}
+
+function mandar(texto) {
+    colaOrdenes = colaOrdenes.then(() => escribirOrden(texto));
+    return colaOrdenes;
+}
+
+async function mandarOrden(evento) {
+    evento.preventDefault();
+    const texto = ui.orden.value.trim();
+    if (session === null || texto === '') {
+        return;
+    }
+    ui.orden.value = '';
+    if (ui.programa.textContent !== 'En marcha') {
+        sistema('El programa no está en marcha: nadie responde a las órdenes. Pulsa «Enviar y ejecutar» y vuelve a probar.');
+    }
+    await mandar(texto);
 }
 
 // ---------- Arranque ----------

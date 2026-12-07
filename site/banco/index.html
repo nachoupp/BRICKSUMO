@@ -65,8 +65,44 @@ wait(500)
                 </div>
             </section>
 
+            <section class="tarjeta" aria-labelledby="t-ajustes">
+                <h2 id="t-ajustes">3 · Ajustes en vivo</h2>
+                <p class="nota">
+                    Mueve un control y el robot lo recibe al momento (orden SET). Los límites son los del propio
+                    programa. «Guardar en el hub» los conserva al apagar. Necesita sumo_master_v2.py en marcha.
+                </p>
+                <div class="fila">
+                    <button id="aj-leer" type="button" class="secundario" data-aj disabled>Leer ajustes del hub</button>
+                    <button id="aj-guardar" type="button" data-aj disabled>Guardar en el hub</button>
+                    <button id="aj-cargar" type="button" class="secundario" data-aj disabled>Cargar lo guardado</button>
+                    <button id="aj-reset" type="button" class="secundario" data-aj disabled>Valores del programa</button>
+                    <span id="aj-estado" class="nota" aria-live="polite"></span>
+                </div>
+                <fieldset id="aj-lista" class="aj-lista" disabled>
+                    <p class="nota">Conecta el hub, envía el programa y pulsa «Leer ajustes del hub».</p>
+                </fieldset>
+                <h3>Probar</h3>
+                <p class="nota">Mueven el robot: sujétalo o ponlo en el aire antes de probar los modos.</p>
+                <div class="fila">
+                    <button type="button" class="secundario" data-aj data-orden="GOLPE" disabled>Golpe</button>
+                    <button type="button" class="secundario" data-aj data-orden="MODO 1" disabled>Modo 1 manual</button>
+                    <button type="button" class="secundario" data-aj data-orden="MODO 2" disabled>Modo 2 evasión</button>
+                    <button type="button" class="secundario" data-aj data-orden="MODO 3" disabled>Modo 3 radar</button>
+                    <button type="button" class="secundario" data-aj data-orden="MODO 4" disabled>Modo 4 hacker</button>
+                </div>
+                <div class="fila">
+                    <button type="button" class="secundario" data-aj data-orden="HACK 1" disabled>Hack niebla</button>
+                    <button type="button" class="secundario" data-aj data-orden="HACK 2" disabled>Hack barro</button>
+                    <button type="button" class="secundario" data-aj data-orden="HACK 3" disabled>Hack mando loco</button>
+                    <button type="button" class="secundario" data-aj data-orden="HACK 4" disabled>Hack arma dormida</button>
+                    <button type="button" class="secundario" data-aj data-orden="HACK 5" disabled>Hack congelado</button>
+                </div>
+                <label class="aj-vivo"><input type="checkbox" id="aj-tel" data-aj disabled /> Datos en vivo (telemetría)</label>
+                <div id="aj-datos" class="aj-datos" aria-live="off"></div>
+            </section>
+
             <section class="tarjeta" aria-labelledby="t-consola">
-                <h2 id="t-consola">3 · Consola</h2>
+                <h2 id="t-consola">4 · Consola</h2>
                 <pre id="salida" class="salida" aria-live="polite"></pre>
                 <form id="form-orden" class="fila">
                     <label for="orden" class="oculto">Orden para el hub</label>
