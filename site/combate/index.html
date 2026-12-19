@@ -29,7 +29,7 @@
                     <div class="barra-cab"><span>VIDA</span><span class="pronto">llega en la capa 2</span></div>
                     <div class="barra"><div class="relleno vida" style="width: 100%"></div></div>
                     <div class="placa-pie">
-                        <span class="puntos" data-campo="puntos">PUNTOS 0</span>
+                        <span class="puntos"><span class="p-etq">PUNTOS</span><i class="bola"></i><i class="bola"></i><b data-campo="puntos">0</b></span>
                         <span class="conexion" data-campo="conexion">Sin conectar</span>
                         <button type="button" class="btn-conectar">Conectar azul</button>
                         <button type="button" class="btn-reconectar secundario" hidden>Reconectar</button>
@@ -59,7 +59,7 @@
                         <button type="button" class="btn-conectar">Conectar amarillo</button>
                         <button type="button" class="btn-reconectar secundario" hidden>Reconectar</button>
                         <span class="conexion" data-campo="conexion">Sin conectar</span>
-                        <span class="puntos" data-campo="puntos">PUNTOS 0</span>
+                        <span class="puntos"><span class="p-etq">PUNTOS</span><i class="bola"></i><i class="bola"></i><b data-campo="puntos">0</b></span>
                     </div>
                 </section>
             </header>
@@ -67,7 +67,29 @@
             <!-- Escenario -->
             <div class="escenario">
                 <section class="panel azul" data-robot="azul" aria-label="Datos en directo del robot azul">
-                    <h2>AZUL · EN DIRECTO</h2>
+                    <h2>AZUL · PODERES</h2>
+                    <div class="poderes">
+                        <div class="aura-v">
+                            <span class="p-etq">AURA</span>
+                            <div class="aura-col" data-campo="aura-barra"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                            <b class="aura-num" data-campo="aura">0</b>
+                        </div>
+                        <div class="poderes-der">
+                            <div class="combo">
+                                <span class="p-etq">COMBO</span>
+                                <b data-campo="combo">x1</b>
+                            </div>
+                            <ul class="reglas">
+                                <li><span>golpe acertado</span><b>+15</b></li>
+                                <li><span>intento de volcar</span><b>+10</b></li>
+                                <li><span>vuelco logrado</span><b>+30</b></li>
+                            </ul>
+                            <p class="listo" data-campo="listo" hidden>¡HACKEO LISTO!<small>pulsa B3</small></p>
+                            <p class="falta" data-campo="falta">faltan 100 para el hackeo</p>
+                            <span class="p-hack" data-campo="combo-hack">sin hackeo</span>
+                        </div>
+                    </div>
+                    <p class="p-etq directo">EN DIRECTO</p>
                     <dl>
                         <div><dt>RADAR</dt><dd data-campo="dist">—</dd></div>
                         <div><dt>ARMA</dt><dd data-campo="arma">—</dd></div>
@@ -76,19 +98,6 @@
                         <div><dt>VOLCADO</dt><dd data-campo="caido">—</dd></div>
                         <div><dt>HACKEO</dt><dd data-campo="hack">—</dd></div>
                     </dl>
-                    <div class="poderes">
-                        <div class="aura">
-                            <span class="p-etq">AURA</span>
-                            <div class="barra-aura"><i data-campo="aura-barra"></i></div>
-                            <b data-campo="aura">0</b>
-                        </div>
-                        <div class="combo">
-                            <span class="p-etq">COMBO</span>
-                            <b data-campo="combo">x1</b>
-                            <span class="p-hack" data-campo="combo-hack">sin hackeo</span>
-                        </div>
-                        <p class="listo" data-campo="listo" hidden>¡HACKEO LISTO! pulsa B3</p>
-                    </div>
                     <button type="button" class="btn-arrancar secundario" hidden>Arrancar programa</button>
                 </section>
 
@@ -99,7 +108,29 @@
                 </div>
 
                 <section class="panel amarillo" data-robot="amarillo" aria-label="Datos en directo del robot amarillo">
-                    <h2>AMARILLO · EN DIRECTO</h2>
+                    <h2>AMARILLO · PODERES</h2>
+                    <div class="poderes">
+                        <div class="aura-v">
+                            <span class="p-etq">AURA</span>
+                            <div class="aura-col" data-campo="aura-barra"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                            <b class="aura-num" data-campo="aura">0</b>
+                        </div>
+                        <div class="poderes-der">
+                            <div class="combo">
+                                <span class="p-etq">COMBO</span>
+                                <b data-campo="combo">x1</b>
+                            </div>
+                            <ul class="reglas">
+                                <li><span>golpe acertado</span><b>+15</b></li>
+                                <li><span>intento de volcar</span><b>+10</b></li>
+                                <li><span>vuelco logrado</span><b>+30</b></li>
+                            </ul>
+                            <p class="listo" data-campo="listo" hidden>¡HACKEO LISTO!<small>pulsa B3</small></p>
+                            <p class="falta" data-campo="falta">faltan 100 para el hackeo</p>
+                            <span class="p-hack" data-campo="combo-hack">sin hackeo</span>
+                        </div>
+                    </div>
+                    <p class="p-etq directo">EN DIRECTO</p>
                     <dl>
                         <div><dt>RADAR</dt><dd data-campo="dist">—</dd></div>
                         <div><dt>ARMA</dt><dd data-campo="arma">—</dd></div>
@@ -108,19 +139,6 @@
                         <div><dt>VOLCADO</dt><dd data-campo="caido">—</dd></div>
                         <div><dt>HACKEO</dt><dd data-campo="hack">—</dd></div>
                     </dl>
-                    <div class="poderes">
-                        <div class="aura">
-                            <span class="p-etq">AURA</span>
-                            <div class="barra-aura"><i data-campo="aura-barra"></i></div>
-                            <b data-campo="aura">0</b>
-                        </div>
-                        <div class="combo">
-                            <span class="p-etq">COMBO</span>
-                            <b data-campo="combo">x1</b>
-                            <span class="p-hack" data-campo="combo-hack">sin hackeo</span>
-                        </div>
-                        <p class="listo" data-campo="listo" hidden>¡HACKEO LISTO! pulsa B3</p>
-                    </div>
                     <button type="button" class="btn-arrancar secundario" hidden>Arrancar programa</button>
                 </section>
             </div>

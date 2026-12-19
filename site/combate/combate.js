@@ -230,7 +230,11 @@ const DIST_GOLPE_MM = 200; // el rival debe estar a menos de esto
 function pintarPoderes(robot) {
     const hackCombo = Math.min(robot.combo, 6) - 1; // x2 niebla … x6 congelado
     poner(robot, 'aura', String(robot.aura));
-    for (const el of campo(robot, 'aura-barra')) el.style.width = `${robot.aura}%`;
+    for (const el of campo(robot, 'aura-barra')) {
+        [...el.children].forEach((seg, i) => seg.classList.toggle('on', robot.aura >= (i + 1) * 10));
+    }
+    poner(robot, 'falta', `faltan ${Math.max(0, 100 - robot.aura)} para el hackeo`);
+    for (const el of campo(robot, 'falta')) el.hidden = robot.aura >= 100;
     poner(robot, 'combo', `x${robot.combo}`);
     poner(robot, 'combo-hack', hackCombo >= 1 ? `hackeo: ${HACKEOS[hackCombo]}` : 'sin hackeo');
     for (const el of campo(robot, 'listo')) el.hidden = robot.aura < 100;
@@ -571,7 +575,8 @@ function pintarCombate() {
     $('estado-combate').textContent = textos[combate.estado];
     for (const id of ['azul', 'amarillo']) {
         $(`marcador-${id}`).textContent = formatoPuntos(combate.puntos[id]);
-        poner(robots[id], 'puntos', `PUNTOS ${formatoPuntos(combate.puntos[id])}`);
+        poner(robots[id], 'puntos', formatoPuntos(combate.puntos[id]));
+        robots[id].placa.querySelectorAll('.bola').forEach((bola, i) => bola.classList.toggle('llena', combate.puntos[id] >= (i + 1) * 0.5));
     }
     $('arb-estado').textContent = textos[combate.estado];
     $('arb-azul').textContent = formatoPuntos(combate.puntos.azul);

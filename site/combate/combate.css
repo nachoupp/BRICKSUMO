@@ -690,81 +690,171 @@ body {
     font-size: 30px;
 }
 
-/* ---------- Poderes: aura y combo ---------- */
-.poderes {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-top: 10px;
-    border-top: 1px solid rgb(127 233 255 / 25%);
-    padding-top: 10px;
+/* ---------- Poderes: aura y combo (como en el diseño) ---------- */
+.panel h2 {
+    margin: 0 0 8px;
 }
 
-.aura {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
+.poderes {
+    display: flex;
+    gap: 12px;
+    align-items: stretch;
+}
+
+.aura-v {
+    display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
 }
 
 .p-etq {
     font-size: 11px;
-    letter-spacing: 2px;
-    color: var(--suave);
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: #ebe5c8;
 }
 
-.barra-aura {
-    height: 12px;
-    border-radius: 6px;
-    background: #141c1a;
-    overflow: hidden;
+.aura-col {
+    width: 34px;
+    height: 230px;
+    padding: 4px;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 3px;
+    background: #18211f;
+    border: 2px solid var(--madera);
+    border-radius: 10px;
 }
 
-.barra-aura i {
-    display: block;
-    height: 100%;
-    width: 0;
-    background: linear-gradient(90deg, #7fe9ff, #ff6ad5);
-    transition: width 0.25s;
+.aura-col i {
+    flex: 1;
+    border-radius: 4px;
+    background: #26332f;
 }
 
-.aura b,
-.combo b {
-    font-family: var(--cuerpo);
-    font-size: 22px;
-    font-weight: 700;
+.aura-col i.on {
+    background: #d4de7e;
+    box-shadow: 0 0 8px #d4de7e;
+}
+
+.aura-num {
+    font-family: var(--numeros);
+    font-size: 14px;
+}
+
+.poderes-der {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    text-align: center;
 }
 
 .combo {
     display: flex;
-    align-items: baseline;
-    gap: 8px;
+    flex-direction: column;
+    align-items: center;
 }
 
 .combo b {
+    font-family: var(--titulo);
+    font-size: 44px;
+    line-height: 1;
     color: var(--neon-2);
-    text-shadow: 0 0 8px rgb(255 106 213 / 70%);
+    text-shadow: 0 0 10px rgb(255 106 213 / 70%);
 }
 
-.p-hack {
-    font-size: 13px;
+.reglas {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    color: #ebe5c8;
+}
+
+.reglas li {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.reglas b {
+    font-family: var(--numeros);
+}
+
+.p-hack,
+.falta {
+    margin: 0;
+    font-size: 12px;
     color: var(--suave);
 }
 
 .listo {
     margin: 0;
-    padding: 6px 8px;
-    border-radius: 10px;
-    text-align: center;
     font-family: var(--titulo);
-    font-size: 13px;
-    color: #1c110a;
-    background: var(--lima);
+    font-size: 17px;
+    line-height: 1.2;
+    color: var(--lima);
+    text-shadow: 0 0 10px var(--lima);
     animation: parpadeo 0.8s infinite alternate;
+}
+
+.listo small {
+    display: block;
+    font-family: var(--cuerpo);
+    font-size: 12px;
+    color: var(--suave);
+    text-shadow: none;
+}
+
+.panel .directo {
+    margin: 12px 0 6px;
 }
 
 @keyframes parpadeo {
     to {
         opacity: 0.55;
     }
+}
+
+/* Puntos en bolitas */
+.puntos {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.amarillo .puntos {
+    flex-direction: row-reverse;
+}
+
+.bola {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid var(--azul);
+    box-sizing: border-box;
+}
+
+.amarillo .bola {
+    border-color: var(--amarillo);
+}
+
+.bola.llena {
+    background: var(--azul);
+}
+
+.amarillo .bola.llena {
+    background: var(--amarillo);
+}
+
+.puntos b {
+    font-family: var(--numeros);
+    font-size: 14px;
+    margin: 0 6px;
 }
