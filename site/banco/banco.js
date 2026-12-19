@@ -12,6 +12,8 @@ import { HubSession } from '../../src/session/hub-session.ts';
 import { PROGRAMAS_REPO } from '../programas.js';
 import { subirPrograma } from '../subida.js';
 import { crearAjustes } from './ajustes.js';
+import { crearDatos } from './datos.js';
+import { crearMando } from './mando.js';
 
 const $ = (id) => document.getElementById(id);
 const ui = {
@@ -70,6 +72,8 @@ function error(texto) {
 
 // Los ajustes en vivo mandan órdenes por la misma cola que la consola.
 const ajustes = crearAjustes({ enviar: (texto) => mandar(texto), sistema });
+const datos = crearDatos({ enviar: (texto) => mandar(texto) });
+const mando = crearMando({ enviar: (texto) => mandar(texto) });
 
 // ---------- Estado de la interfaz ----------
 function actualizarBotones() {
@@ -82,6 +86,8 @@ function actualizarBotones() {
     ui.orden.disabled = !conectado;
     ui.mandar.disabled = !conectado;
     ajustes.habilitar(conectado);
+    mando.habilitar(conectado);
+    datos.habilitar(conectado);
 }
 
 function limpiarDatosHub() {
@@ -101,6 +107,8 @@ function alTexto(texto) {
     mediaLinea = trozos.pop() ?? '';
     for (const trozo of trozos) {
         const linea = trozo.replace(/\r$/, '');
+        if (linea.startsWith('T ')) datos.alTelemetria(linea);
+        if (datos.alLinea(linea)) continue;
         if (!ajustes.alLinea(linea)) {
             escribir(`${linea}\n`);
         }
@@ -123,8 +131,10 @@ function alEvento(evento) {
         ui.programa.textContent = enMarcha ? 'En marcha' : 'Parado';
         if (enMarcha && !enMarchaAntes) {
             ajustes.programaEnMarcha();
+            datos.programaEnMarcha();
         } else if (!enMarcha && enMarchaAntes) {
             ajustes.programaParado();
+            datos.programaParado();
         }
         enMarchaAntes = enMarcha;
         const baja = hasStatus(evento.flags, Status.BatteryLowVoltageWarning);
@@ -301,3 +311,19 @@ ui.copiar.addEventListener('click', () => {
         .then(() => sistema('Registro copiado: pégalo en el chat.'))
         .catch(() => error('No se pudo copiar el registro.'));
 });
+
+// ---------- Pestañas: Mando · Ajustes · Datos · Código ----------
+const botonesPestana = [...document.querySelectorAll('.pestanas [data-ir]')];
+function irA(nombre) {
+    for (const panel of document.querySelectorAll('[data-pestana]')) {
+        panel.hidden = panel.dataset.pestana !== nombre;
+    }
+    for (const b of botonesPestana) {
+        b.classList.toggle('activa', b.dataset.ir === nombre);
+        b.setAttribute('aria-current', b.dataset.ir === nombre ? 'page' : 'false');
+    }
+    if (nombre === 'mando' || nombre === 'datos') datos.alMostrar();
+    if (window.location.hash !== `#${nombre}`) window.history.replaceState(null, '', `#${nombre}`);
+}
+for (const b of botonesPestana) b.addEventListener('click', () => irA(b.dataset.ir));
+irA(botonesPestana.some((b) => `#${b.dataset.ir}` === window.location.hash) ? window.location.hash.slice(1) : 'mando');
