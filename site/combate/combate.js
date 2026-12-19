@@ -119,8 +119,8 @@ function dibujarRadar() {
     el('stop', { offset: 0, 'stop-color': '#6FF0A6', 'stop-opacity': 0 }, g);
     el('stop', { offset: 1, 'stop-color': '#6FF0A6', 'stop-opacity': 0.28 }, g);
 
-    el('rect', { x: 110, y: 0, width: 500, height: 420, rx: 16, fill: '#120B05' }, svg);
-    el('circle', { cx: CX, cy: CY, r: 500 * K, fill: '#1A1F1A' }, svg);
+    el('rect', { x: 110, y: 0, width: 500, height: 420, rx: 16, fill: '#1b2623' }, svg);
+    el('circle', { cx: CX, cy: CY, r: 500 * K, fill: '#4a5622' }, svg);
     el('circle', { cx: CX, cy: CY, r: 475 * K, fill: 'none', stroke: '#FF5A6A', 'stroke-width': 50 * K }, svg);
     for (const [rc, color] of [[150, '#3DDC84'], [300, '#4C8DFF'], [400, '#FFD23F']]) {
         el('circle', { cx: CX, cy: CY, r: rc * K, fill: 'none', stroke: color, 'stroke-width': 25 * K, opacity: 0.85 }, svg);
@@ -143,7 +143,7 @@ function dibujarRadar() {
     sprites.azul = robotSvg(svg, CX - 150 * K, CY, 90, '#4C8DFF', '#2C5BB8', '1');
     sprites.amarillo = robotSvg(svg, CX + 150 * K, CY, -90, '#FFD23F', '#B8901A', '2');
 
-    const txt = el('g', { 'font-family': "'Kosugi Maru', sans-serif", 'font-size': 12, fill: '#CDBB9C' }, svg);
+    const txt = el('g', { 'font-family': "'Kosugi Maru', sans-serif", 'font-size': 12, fill: '#C5C3A3' }, svg);
     el('text', { x: 122, y: 398 }, txt).textContent = 'RADAR · TATAMI Ø 100 cm';
     el('text', { x: 598, y: 398, 'text-anchor': 'end' }, txt).textContent = 'posición real: capa 4 (ahora, en la salida)';
 }
@@ -154,7 +154,7 @@ function robotSvg(svg, x, y, rumbo, color, oscuro, etiqueta) {
     el('rect', { x: -30, y: -20, width: 8, height: 22, rx: 2, fill: '#1B1B1B' }, g);
     el('rect', { x: 22, y: -20, width: 8, height: 22, rx: 2, fill: '#1B1B1B' }, g);
     el('rect', { x: -12, y: -12, width: 24, height: 24, rx: 4, fill: oscuro }, g);
-    const t = el('text', { x: 0, y: 5, 'text-anchor': 'middle', 'font-family': "'Darumadrop One', cursive", 'font-size': 14, fill: '#F5ECDD', transform: `rotate(${-rumbo})` }, g);
+    const t = el('text', { x: 0, y: 5, 'text-anchor': 'middle', 'font-family': "'Darumadrop One', cursive", 'font-size': 14, fill: '#F3ECD6', transform: `rotate(${-rumbo})` }, g);
     t.textContent = etiqueta;
     el('circle', { cx: -8, cy: -34, r: 4, fill: '#EEF1FA', stroke: '#0B0F1B', 'stroke-width': 2 }, g);
     el('circle', { cx: 8, cy: -34, r: 4, fill: '#EEF1FA', stroke: '#0B0F1B', 'stroke-width': 2 }, g);

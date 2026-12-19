@@ -1,13 +1,13 @@
 :root {
-    --texto: #f5ecdd;
-    --suave: #cdbb9c;
-    --madera: #5a3e28;
-    --oscuro: #1a0f06;
+    --texto: #f3ecd6;
+    --suave: #c5c3a3;
+    --madera: #7a5636;
+    --oscuro: #18211f;
     --azul: #4c8dff;
     --azul-claro: #a9c8ff;
     --amarillo: #ffd23f;
     --amarillo-claro: #ffe27a;
-    --lima: #d6ff7a;
+    --lima: #d4de7e;
     --titulo: 'Darumadrop One', cursive;
     --cuerpo: 'Kosugi Maru', sans-serif;
     --numeros: 'M PLUS 1 Code', monospace;
@@ -22,7 +22,7 @@ body {
     min-height: 100vh;
     color: var(--texto);
     font-family: var(--cuerpo);
-    background: radial-gradient(ellipse at 50% 0%, #6b4423 0%, #3a2414 38%, #1c110a 75%) fixed;
+    background: radial-gradient(ellipse at 50% 0%, #66817c 0%, #3b4f4a 38%, #1b2623 78%) fixed;
 }
 
 .dojo {
@@ -50,7 +50,7 @@ select {
     padding: 0 16px;
     border-radius: 12px;
     border: 2px solid var(--madera);
-    background: #2a190c;
+    background: #2b2a1e;
     color: var(--texto);
     cursor: pointer;
 }
@@ -85,14 +85,14 @@ a {
 }
 
 .placa {
-    background: linear-gradient(180deg, #4a3020 0%, #33210f 100%);
+    background: linear-gradient(180deg, #5b3f2a 0%, #3a2819 100%);
     border: 3px solid var(--azul);
     border-radius: 14px;
     padding: 12px 16px;
     display: flex;
     flex-direction: column;
     gap: 8px;
-    box-shadow: 0 6px 0 #1a0f06;
+    box-shadow: 0 6px 0 #1a120b;
 }
 
 .placa.amarillo {
@@ -125,19 +125,19 @@ a {
 .info,
 .barra-cab {
     font-size: 13px;
-    color: #e8d9bf;
+    color: #ebe5c8;
 }
 
 .pronto {
     font-size: 12px;
-    color: #8f7d62;
+    color: #98a088;
     margin: 0;
 }
 
 .barra {
     height: 16px;
     border-radius: 8px;
-    background: #1e140a;
+    background: #141c1a;
     border: 1px solid var(--madera);
     overflow: hidden;
     opacity: 0.5;
@@ -182,7 +182,7 @@ a {
 .kanji {
     font-family: var(--titulo);
     font-size: 22px;
-    color: #e8d9bf;
+    color: #ebe5c8;
 }
 
 .asalto {
@@ -338,7 +338,7 @@ a {
     left: 50%;
     transform: translateX(-50%) rotate(-2deg);
     z-index: 2;
-    background: #efe6cf;
+    background: #f0ead0;
     color: #1c110a;
     border-radius: 6px;
     padding: 6px 24px;
@@ -362,7 +362,7 @@ a {
     background: rgba(26, 15, 6, 0.7);
     border-radius: 10px;
     font-size: 13px;
-    color: #e8d9bf;
+    color: #ebe5c8;
     display: flex;
     flex-direction: column;
     gap: 2px;
@@ -601,7 +601,7 @@ a {
 .editor textarea {
     width: 100%;
     box-sizing: border-box;
-    background: #0b0f1b;
+    background: #121a18;
     color: var(--texto);
     border: 1px solid var(--madera);
     border-radius: 10px;

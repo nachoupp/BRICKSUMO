@@ -1,12 +1,12 @@
 :root {
     color-scheme: dark;
-    --fondo: #0e1220;
-    --panel: #171c2e;
-    --borde: #2a3050;
-    --texto: #eef1fa;
-    --suave: #9aa3bd;
-    --lima: #b8f23a;
-    --naranja: #ff8a3d;
+    --fondo: #16201e;
+    --panel: #212f2c;
+    --borde: #3c524c;
+    --texto: #f3ecd6;
+    --suave: #a9b5a0;
+    --lima: #cfd96f;
+    --naranja: #e0a24a;
     font-family: Inter, system-ui, sans-serif;
 }
 body { margin: 0; background: var(--fondo); color: var(--texto); }
@@ -22,17 +22,17 @@ button { min-height: 44px; padding: 0 18px; border-radius: 12px; border: 0; back
 button.secundario { background: transparent; color: var(--texto); border: 2px solid var(--borde); }
 button:disabled { opacity: 0.45; cursor: not-allowed; }
 label { color: var(--suave); font-size: 14px; }
-textarea, input, select { background: #0b0f1b; color: var(--texto); border: 1px solid var(--borde); border-radius: 10px; font: 14px/1.45 "JetBrains Mono", ui-monospace, monospace; padding: 10px; }
+textarea, input, select { background: #111a18; color: var(--texto); border: 1px solid var(--borde); border-radius: 10px; font: 14px/1.45 "JetBrains Mono", ui-monospace, monospace; padding: 10px; }
 select { min-height: 44px; padding: 0 10px; font-family: Inter, system-ui, sans-serif; }
 textarea { width: 100%; box-sizing: border-box; resize: vertical; }
 input { flex: 1; min-width: 200px; min-height: 44px; box-sizing: border-box; }
-.salida { margin: 0; min-height: 200px; max-height: 360px; overflow: auto; background: #0b0f1b; border: 1px solid var(--borde); border-radius: 10px; padding: 10px; font: 13px/1.45 "JetBrains Mono", ui-monospace, monospace; white-space: pre-wrap; }
+.salida { margin: 0; min-height: 200px; max-height: 360px; overflow: auto; background: #111a18; border: 1px solid var(--borde); border-radius: 10px; padding: 10px; font: 13px/1.45 "JetBrains Mono", ui-monospace, monospace; white-space: pre-wrap; }
 .datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; margin: 0; }
-.datos div { background: #0b0f1b; border-radius: 10px; padding: 8px 10px; }
+.datos div { background: #111a18; border-radius: 10px; padding: 8px 10px; }
 .datos dt { font-size: 12px; color: var(--suave); }
 .datos dd { margin: 2px 0 0; font-weight: 600; }
 .nota { color: var(--suave); font-size: 14px; }
-.aviso { background: #3a2412; border: 1px solid var(--naranja); border-radius: 12px; padding: 12px; margin: 0; }
+.aviso { background: #3a2e18; border: 1px solid var(--naranja); border-radius: 12px; padding: 12px; margin: 0; }
 .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .err { color: var(--naranja); }
 .sis { color: var(--suave); }
@@ -41,7 +41,7 @@ input { flex: 1; min-width: 200px; min-height: 44px; box-sizing: border-box; }
 h3 { margin: 6px 0 0; font-size: 15px; color: var(--suave); }
 .aj-lista { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .aj-lista:disabled { opacity: 0.5; }
-.aj-lista details { background: #0b0f1b; border: 1px solid var(--borde); border-radius: 12px; padding: 4px 12px; }
+.aj-lista details { background: #111a18; border: 1px solid var(--borde); border-radius: 12px; padding: 4px 12px; }
 .aj-lista summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
 .ajuste { padding: 8px 0; border-top: 1px solid var(--borde); display: flex; flex-direction: column; gap: 6px; }
 .aj-cab { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
@@ -57,5 +57,5 @@ h3 { margin: 6px 0 0; font-size: 15px; color: var(--suave); }
 .aj-sw { display: flex; align-items: center; gap: 8px; color: var(--texto); }
 .aj-vivo { display: flex; align-items: center; gap: 8px; }
 .aj-datos { display: flex; flex-wrap: wrap; gap: 6px; min-height: 28px; }
-.aj-chip { background: #0b0f1b; border: 1px solid var(--borde); border-radius: 999px; padding: 3px 10px; font: 13px "JetBrains Mono", ui-monospace, monospace; }
+.aj-chip { background: #111a18; border: 1px solid var(--borde); border-radius: 999px; padding: 3px 10px; font: 13px "JetBrains Mono", ui-monospace, monospace; }
 .aj-chip small { color: var(--suave); }
