@@ -51,6 +51,11 @@ ACELERACION = 500              # ◄◄
 #    RANGO [0 … 1]   1 = sí, para intentar levantarse · 0 = no, se para
 OPERAR_TUMBADO = 1             # ◄◄
 
+# 💢 DETECCIÓN DE CHOQUES ─ cambio brusco de aceleración (acelerómetro del hub)
+#    RANGO [2000 … 30000] mm/s²  (la gravedad es ~9800)
+#    ⬇ menos: detecta roces y vibraciones · ⬆ más: solo choques fuertes
+UMBRAL_IMPACTO = 12000         # ◄◄
+
 
 # ┌─── 🔨 NIVEL 3 · ARMAS ──────────────────────────────────────┐
 
@@ -177,7 +182,7 @@ SEGUNDOS_KO = 9                # ◄◄
 
 from pybricks.hubs import PrimeHub          # PrimeHub sirve también para Robot Inventor
 from pybricks.pupdevices import Motor, ColorSensor, UltrasonicSensor, Remote
-from pybricks.parameters import Port, Direction, Color, Side, Icon, Button
+from pybricks.parameters import Port, Direction, Color, Side, Icon, Button, Axis
 from pybricks.robotics import DriveBase
 from pybricks.tools import wait, StopWatch, Matrix
 from usys import stdin
@@ -194,6 +199,7 @@ RANGOS = [
     ("MARCHA_3",              50, 1000, "mm/s", "marcha 3: ¡ataque!", False),
     ("ACELERACION",           100, 1000, "mm/s²", "aceleración de las ruedas", False),
     ("OPERAR_TUMBADO",        0, 1, "", "¿se mueven las ruedas si está volcado?", False),
+    ("UMBRAL_IMPACTO",        2000, 30000, "mm/s2", "sensibilidad del detector de choques (menos = más sensible)", False),
     ("VELOCIDAD_GOLPE",       500, 1000, "deg/s", "rapidez del martillo", False),
     ("ANGULO_GOLPE",          45, 180, "deg", "recorrido del martillo", False),
     ("VELOCIDAD_ELEVADOR",    100, 800, "deg/s", "velocidad del elevador", False),
@@ -486,6 +492,7 @@ reloj_pala = StopWatch()
 def accionar_arma():
     """Lanza el ataque y vuelve enseguida al bucle (la vuelta a reposo es automática)."""
     global estado_pala
+    crono_arma.reset()                       # el detector de choques ignora el golpe propio
     if efecto == 4:                          # 💤 ARMA DORMIDA: no hace nada
         hub.speaker.beep(150, 80)
         return
@@ -617,6 +624,9 @@ hub.ble.broadcast("ONLINE")                  # limpiamos el canal al arrancar
 
 crono_hub, crono_sonar, crono_caida = StopWatch(), StopWatch(), StopWatch()
 crono_reconexion, crono_tel = StopWatch(), StopWatch()
+crono_impacto, crono_arma = StopWatch(), StopWatch()
+impactos = 0                                 # choques contados desde que arrancó el programa
+ax0, ay0, az0 = hub.imu.acceleration(Axis.X), hub.imu.acceleration(Axis.Y), hub.imu.acceleration(Axis.Z)
 
 def nuevo(boton):
     """True solo en el instante en que se pulsa (no mientras se mantiene)."""
@@ -700,6 +710,16 @@ while True:
         hub.display.number(max(0, aj("SEGUNDOS_KO") - crono_caida.time() // 1000))
     elif caido:
         caido = False; set_modo(modo_actual)
+
+    # 2b. CHOQUES: cambio brusco de aceleración entre dos vueltas del bucle (~10 ms).
+    #     Se ignoran 400 ms tras mover el arma propia (su golpe también sacude el hub)
+    #     y 300 ms tras otro choque (un impacto da varios picos seguidos).
+    ax, ay, az = hub.imu.acceleration(Axis.X), hub.imu.acceleration(Axis.Y), hub.imu.acceleration(Axis.Z)
+    salto = abs(ax - ax0) + abs(ay - ay0) + abs(az - az0)
+    ax0, ay0, az0 = ax, ay, az
+    if salto > aj("UMBRAL_IMPACTO") and crono_impacto.time() > 300 and crono_arma.time() > 400:
+        crono_impacto.reset()
+        impactos = (impactos + 1) % 1000
 
     # 3. ANTI-CAÍDA DEL TATAMI (prioridad absoluta)
     if sensor_suelo and hay_borde():
@@ -788,8 +808,8 @@ while True:
     if telemetria and crono_tel.time() > 200:
         crono_tel.reset()
         arma = arma_motor.angle() if arma_motor else elevador_motor.angle()
-        print("T modo={} marcha={} dist={} arma={} caido={} mando={} vel={} giro={} hack={}".format(
+        print("T modo={} marcha={} dist={} arma={} caido={} mando={} vel={} giro={} hack={} imp={}".format(
             NOMBRES_MODO[modo_actual - 1], marcha_actual, sensor_ojos.distance(), arma,
-            int(caido), int(mando is not None), velocidad, giro, efecto))
+            int(caido), int(mando is not None), velocidad, giro, efecto, impactos))
 
     wait(10)

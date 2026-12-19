@@ -8,6 +8,7 @@
 const GRUPOS = [
     ['Robot', /^TIPO_DE_BOT$/],
     ['Movimiento', /^(MARCHA_|ACELERACION|OPERAR_TUMBADO)/],
+    ['Choques', /^UMBRAL_IMPACTO$/],
     ['Armas', /^(VELOCIDAD_|ANGULO_GOLPE|LIFT_|SCOOP_|TIEMPO_ARRIBA)/],
     ['Sensor de suelo', /^(USA_SENSOR_SUELO|MODO_BORDE|UMBRAL_LUZ_BORDE)$/],
     ['Modos de combate', /^M\d_/],

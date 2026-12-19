@@ -36,6 +36,10 @@ function nuevoRobot(id) {
         ultimoPoder: -Infinity,
         armaAnt: null,
         ultimoGolpe: 0,
+        tieneImu: false,
+        impAnt: null,
+        ultimoImpacto: -Infinity,
+        golpePendiente: null,
         caidoAnt: false,
         subiendo: false,
         enviar: document.querySelector(`.enviar-robot[data-robot="${id}"]`),
@@ -226,6 +230,7 @@ const PUNTOS_AURA = { golpe: 15, intento: 10, vuelco: 30 }; // golpe acertado, i
 const VENTANA_COMBO_MS = 6000; // tiempo máximo entre acciones para mantener el combo
 const GIRO_ARMA_DEG = 25; // giro del arma entre dos muestras para contarlo como golpe
 const DIST_GOLPE_MM = 200; // el rival debe estar a menos de esto
+const VENTANA_IMPACTO_MS = 1000; // un giro del arma y un choque del rival cuentan como el mismo golpe si ocurren en este margen
 
 function pintarPoderes(robot) {
     const hackCombo = Math.min(robot.combo, 6) - 1; // x2 niebla … x6 congelado
@@ -261,15 +266,45 @@ function detectarPoderes(robot, d) {
     const dist = Number(d.dist);
     const caido = d.caido === '1';
     const ahora = performance.now();
+    // Con el detector de choques del hub (campo imp) los golpes se confirman con el acelerómetro del rival.
+    // Sin él (programa antiguo) se estima solo con el giro del arma y la distancia.
+    const imp = d.imp === undefined ? null : Number(d.imp);
+    robot.tieneImu = imp !== null;
     if (robot.armaAnt !== null && Number.isFinite(arma)) {
         const giro = Math.abs(arma - robot.armaAnt);
         if (giro >= GIRO_ARMA_DEG && ahora - robot.ultimoGolpe > 1500) {
             robot.ultimoGolpe = ahora;
-            if (dist < DIST_GOLPE_MM) sumarAura(robot, 'golpe', 'golpe acertado');
-            else if (dist < 2000) sumarAura(robot, 'intento', 'intento de volcar');
+            if (!robot.tieneImu) {
+                if (dist < DIST_GOLPE_MM) sumarAura(robot, 'golpe', 'golpe acertado');
+                else if (dist < 2000) sumarAura(robot, 'intento', 'intento de volcar');
+            } else if (ahora - rival.ultimoImpacto < VENTANA_IMPACTO_MS) {
+                rival.ultimoImpacto = -Infinity;
+                sumarAura(robot, 'golpe', 'golpe acertado');
+            } else {
+                robot.golpePendiente = { t: ahora, cerca: dist < DIST_GOLPE_MM };
+            }
         }
     }
     if (Number.isFinite(arma)) robot.armaAnt = arma;
+    if (imp !== null) {
+        if (robot.impAnt !== null && imp !== robot.impAnt) {
+            robot.ultimoImpacto = ahora;
+            const p = rival.golpePendiente;
+            if (p && ahora - p.t < VENTANA_IMPACTO_MS) {
+                rival.golpePendiente = null;
+                robot.ultimoImpacto = -Infinity;
+                sumarAura(rival, 'golpe', 'golpe acertado');
+            } else if (combate.estado === 'combate') {
+                suceso(robot.id, 'recibe un choque');
+            }
+        }
+        robot.impAnt = imp;
+    }
+    // Un giro del arma sin choque confirmado: si el rival estaba cerca, cuenta como intento de volcar.
+    if (robot.golpePendiente && ahora - robot.golpePendiente.t >= VENTANA_IMPACTO_MS) {
+        if (robot.golpePendiente.cerca) sumarAura(robot, 'intento', 'intento de volcar');
+        robot.golpePendiente = null;
+    }
     if (caido && !robot.caidoAnt) {
         sumarAura(rival, 'vuelco', 'vuelco logrado');
         perderCombo(robot);
@@ -286,6 +321,9 @@ function reiniciarPoderes() {
         robot.ultimoPoder = -Infinity;
         robot.armaAnt = null;
         robot.caidoAnt = false;
+        robot.impAnt = null;
+        robot.ultimoImpacto = -Infinity;
+        robot.golpePendiente = null;
         pintarPoderes(robot);
     }
 }

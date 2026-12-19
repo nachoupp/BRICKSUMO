@@ -9,6 +9,7 @@ const CAMPOS = [
     ['giro', 'GIRO', (v) => `${v} deg/s`],
     ['caido', 'VOLCADO', (v) => (v === '1' ? '¡SÍ!' : 'No'), (v) => v === '1'],
     ['mando', 'MANDO', (v) => (v === '1' ? 'Sí' : 'No'), (v) => v !== '1'],
+    ['imp', 'CHOQUES', (v) => v],
     ['hack', 'HACKEO', (v) => ['—', 'niebla', 'barro', 'mando loco', 'arma dormida', 'congelado'][Number(v)] ?? '—', (v) => Number(v) > 0],
 ];
 
