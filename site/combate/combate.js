@@ -31,6 +31,12 @@ function nuevoRobot(id) {
         decoder: new TextDecoder(),
         pendiente: '',
         hack: 0,
+        aura: 0,
+        combo: 1,
+        ultimoPoder: -Infinity,
+        armaAnt: null,
+        ultimoGolpe: 0,
+        caidoAnt: false,
         subiendo: false,
         enviar: document.querySelector(`.enviar-robot[data-robot="${id}"]`),
         placa: document.querySelector(`.placa[data-robot="${id}"]`),
@@ -210,6 +216,74 @@ function telemetria(robot, linea) {
     const hack = Number(d.hack ?? 0);
     poner(robot, 'hack', HACKEOS[hack] ?? '—', hack > 0);
     sprites[robot.id].classList.toggle('hackeado', hack > 0);
+    detectarPoderes(robot, d);
+}
+
+// ---------- Poderes: aura y combo (calculados en la página con la telemetría) ----------
+// Cada acción suma aura; si encadenas acciones en pocos segundos sube el combo.
+// El combo decide el hackeo que lanzarías con B3. Son estimaciones: el robot no cuenta puntos.
+const PUNTOS_AURA = { golpe: 15, intento: 10, vuelco: 30 }; // golpe acertado, intento de volcar, vuelco logrado
+const VENTANA_COMBO_MS = 6000; // tiempo máximo entre acciones para mantener el combo
+const GIRO_ARMA_DEG = 25; // giro del arma entre dos muestras para contarlo como golpe
+const DIST_GOLPE_MM = 200; // el rival debe estar a menos de esto
+
+function pintarPoderes(robot) {
+    const hackCombo = Math.min(robot.combo, 6) - 1; // x2 niebla … x6 congelado
+    poner(robot, 'aura', String(robot.aura));
+    for (const el of campo(robot, 'aura-barra')) el.style.width = `${robot.aura}%`;
+    poner(robot, 'combo', `x${robot.combo}`);
+    poner(robot, 'combo-hack', hackCombo >= 1 ? `hackeo: ${HACKEOS[hackCombo]}` : 'sin hackeo');
+    for (const el of campo(robot, 'listo')) el.hidden = robot.aura < 100;
+}
+
+function sumarAura(robot, tipo, texto) {
+    const ahora = performance.now();
+    if (combate.estado !== 'combate') return;
+    robot.combo = ahora - robot.ultimoPoder <= VENTANA_COMBO_MS ? robot.combo + 1 : 1;
+    robot.ultimoPoder = ahora;
+    robot.aura = Math.min(100, robot.aura + PUNTOS_AURA[tipo]);
+    suceso(robot.id, `${texto} · +${PUNTOS_AURA[tipo]} aura · combo x${robot.combo}`);
+    pintarPoderes(robot);
+}
+
+function perderCombo(robot) {
+    robot.combo = 1;
+    pintarPoderes(robot);
+}
+
+function detectarPoderes(robot, d) {
+    const rival = robots[robot.id === 'azul' ? 'amarillo' : 'azul'];
+    const arma = Number(d.arma);
+    const dist = Number(d.dist);
+    const caido = d.caido === '1';
+    const ahora = performance.now();
+    if (robot.armaAnt !== null && Number.isFinite(arma)) {
+        const giro = Math.abs(arma - robot.armaAnt);
+        if (giro >= GIRO_ARMA_DEG && ahora - robot.ultimoGolpe > 1500) {
+            robot.ultimoGolpe = ahora;
+            if (dist < DIST_GOLPE_MM) sumarAura(robot, 'golpe', 'golpe acertado');
+            else if (dist < 2000) sumarAura(robot, 'intento', 'intento de volcar');
+        }
+    }
+    if (Number.isFinite(arma)) robot.armaAnt = arma;
+    if (caido && !robot.caidoAnt) {
+        sumarAura(rival, 'vuelco', 'vuelco logrado');
+        perderCombo(robot);
+    }
+    robot.caidoAnt = caido;
+    if (Number(d.hack ?? 0) > 0) perderCombo(robot);
+    if (robot.combo > 1 && ahora - robot.ultimoPoder > VENTANA_COMBO_MS) perderCombo(robot);
+}
+
+function reiniciarPoderes() {
+    for (const robot of Object.values(robots)) {
+        robot.aura = 0;
+        robot.combo = 1;
+        robot.ultimoPoder = -Infinity;
+        robot.armaAnt = null;
+        robot.caidoAnt = false;
+        pintarPoderes(robot);
+    }
 }
 
 function alEvento(robot, evento) {
@@ -572,6 +646,7 @@ function reiniciar() {
     combate.puntos = { azul: 0, amarillo: 0 };
     combate.historial = [];
     $('sucesos').textContent = '';
+    reiniciarPoderes();
     pintarCombate();
 }
 
@@ -590,6 +665,7 @@ setInterval(() => {
 // ---------- Arranque ----------
 dibujarRadar();
 pintarCombate();
+reiniciarPoderes();
 $('hajime').addEventListener('click', hajime);
 $('pausa').addEventListener('click', () => {
     if (combate.estado === 'combate') {
