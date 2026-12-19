@@ -7,7 +7,8 @@
     --suave: #a9b5a0;
     --lima: #cfd96f;
     --naranja: #e0a24a;
-    font-family: Inter, system-ui, sans-serif;
+    font-family: 'Rajdhani', 'Zen Kaku Gothic New', system-ui, sans-serif;
+    font-size: 17px;
 }
 body { margin: 0; background: var(--fondo); color: var(--texto); }
 .banco { max-width: 860px; margin: 0 auto; padding: 24px 16px 48px; display: flex; flex-direction: column; gap: 16px; }
@@ -23,7 +24,7 @@ button.secundario { background: transparent; color: var(--texto); border: 2px so
 button:disabled { opacity: 0.45; cursor: not-allowed; }
 label { color: var(--suave); font-size: 14px; }
 textarea, input, select { background: #111a18; color: var(--texto); border: 1px solid var(--borde); border-radius: 10px; font: 14px/1.45 "JetBrains Mono", ui-monospace, monospace; padding: 10px; }
-select { min-height: 44px; padding: 0 10px; font-family: Inter, system-ui, sans-serif; }
+select { min-height: 44px; padding: 0 10px; font-family: 'Rajdhani', system-ui, sans-serif; }
 textarea { width: 100%; box-sizing: border-box; resize: vertical; }
 input { flex: 1; min-width: 200px; min-height: 44px; box-sizing: border-box; }
 .salida { margin: 0; min-height: 200px; max-height: 360px; overflow: auto; background: #111a18; border: 1px solid var(--borde); border-radius: 10px; padding: 10px; font: 13px/1.45 "JetBrains Mono", ui-monospace, monospace; white-space: pre-wrap; }
@@ -59,3 +60,7 @@ h3 { margin: 6px 0 0; font-size: 15px; color: var(--suave); }
 .aj-datos { display: flex; flex-wrap: wrap; gap: 6px; min-height: 28px; }
 .aj-chip { background: #111a18; border: 1px solid var(--borde); border-radius: 999px; padding: 3px 10px; font: 13px "JetBrains Mono", ui-monospace, monospace; }
 .aj-chip small { color: var(--suave); }
+
+h1, h2 { font-family: 'Zen Dots', 'Zen Kaku Gothic New', sans-serif; color: #7fe9ff; text-shadow: 0 0 8px rgb(127 233 255 / 55%), 2px 0 0 rgb(255 106 213 / 35%); font-weight: 400; }
+h1 { font-size: 24px; }
+h2 { font-size: 16px; }

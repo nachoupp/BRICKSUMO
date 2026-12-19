@@ -14,9 +14,8 @@
     --shadow: 0 24px 60px rgb(0 0 0 / 35%);
     --radius: 22px;
     --font:
-        "Inter", "SF Pro Display", "Segoe UI", system-ui, -apple-system,
-        sans-serif;
-    --mono: "SFMono-Regular", "Cascadia Code", "Roboto Mono", monospace;
+        "Rajdhani", "Zen Kaku Gothic New", "Segoe UI", system-ui, sans-serif;
+    --mono: "Orbitron", "Cascadia Code", monospace;
 }
 
 * {
@@ -471,4 +470,37 @@ footer p {
     .button {
         transition: none;
     }
+}
+
+h1,
+h2,
+h3 {
+    font-family: "Zen Dots", "Zen Kaku Gothic New", sans-serif;
+    font-weight: 400;
+}
+
+h1,
+h2 {
+    color: #7fe9ff;
+    text-shadow:
+        0 0 8px rgb(127 233 255 / 55%),
+        2px 0 0 rgb(255 106 213 / 35%);
+}
+
+body {
+    font-size: 18px;
+}
+
+h1 {
+    font-size: clamp(1.8rem, 5vw, 3.6rem);
+    letter-spacing: 0.02em;
+}
+
+h2,
+h3 {
+    letter-spacing: 0.02em;
+}
+
+h3 {
+    font-size: 0.95rem;
 }

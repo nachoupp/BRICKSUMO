@@ -8,9 +8,11 @@
     --amarillo: #ffd23f;
     --amarillo-claro: #ffe27a;
     --lima: #d4de7e;
-    --titulo: 'Darumadrop One', cursive;
-    --cuerpo: 'Kosugi Maru', sans-serif;
-    --numeros: 'M PLUS 1 Code', monospace;
+    --titulo: 'Zen Dots', 'Zen Kaku Gothic New', sans-serif;
+    --cuerpo: 'Rajdhani', 'Zen Kaku Gothic New', sans-serif;
+    --numeros: 'Orbitron', 'Rajdhani', monospace;
+    --neon: #7fe9ff;
+    --neon-2: #ff6ad5;
 }
 
 * {
@@ -607,4 +609,59 @@ a {
     border-radius: 10px;
     font: 13px/1.45 var(--numeros);
     padding: 10px;
+}
+
+/* ---------- Estilo holográfico japonés futurista ---------- */
+body {
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.reloj,
+.marcador,
+.kanji,
+.arb-estado,
+.scripts summary {
+    color: var(--neon);
+    text-shadow:
+        0 0 6px rgb(127 233 255 / 80%),
+        0 0 18px rgb(127 233 255 / 45%),
+        2px 0 0 rgb(255 106 213 / 45%);
+}
+
+.reloj,
+.marcador {
+    font-family: var(--numeros);
+    font-weight: 900;
+}
+
+.reloj {
+    font-size: 48px;
+    letter-spacing: 2px;
+}
+
+.marcador {
+    font-size: 28px;
+}
+
+.m-azul,
+.m-amarillo {
+    text-shadow: 0 0 10px currentcolor;
+}
+
+.nombre {
+    text-shadow: 0 0 10px currentcolor;
+    letter-spacing: 1px;
+}
+
+.asalto {
+    color: var(--neon-2);
+    text-shadow: 0 0 8px rgb(255 106 213 / 70%);
+    letter-spacing: 3px;
+}
+
+.placa,
+.panel,
+.arbitro .punto {
+    box-shadow: 0 0 0 1px rgb(127 233 255 / 25%), 0 6px 0 rgb(0 0 0 / 45%);
 }
