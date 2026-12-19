@@ -19,6 +19,13 @@
                 <nav class="enlaces"><a href="../combate/">Modo combate</a> <a href="../">Portada</a></nav>
             </header>
 
+            <nav class="pestanas" aria-label="Secciones de la app">
+            <button type="button" data-ir="mando" class="activa">Mando</button>
+            <button type="button" data-ir="ajustes">Ajustes</button>
+            <button type="button" data-ir="datos">Datos</button>
+            <button type="button" data-ir="codigo">Código</button>
+        </nav>
+
             <p id="aviso-navegador" class="aviso" hidden>
                 Este navegador no tiene Web Bluetooth. Usa Chrome o Edge en un Chromebook,
                 Windows, Mac o Android.
@@ -157,12 +164,6 @@ wait(500)
             </section>
         </div>
         </main>
-        <nav class="pestanas" aria-label="Secciones de la app">
-            <button type="button" data-ir="mando" class="activa">Mando</button>
-            <button type="button" data-ir="ajustes">Ajustes</button>
-            <button type="button" data-ir="datos">Datos</button>
-            <button type="button" data-ir="codigo">Código</button>
-        </nav>
         <script type="module" src="./banco.js"></script>
     </body>
 </html>

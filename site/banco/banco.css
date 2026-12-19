@@ -66,9 +66,8 @@ h1 { font-size: 24px; }
 h2 { font-size: 16px; }
 
 /* ---------- App: pestañas, mando y datos ---------- */
-.banco { padding-bottom: 96px; }
 .enlaces { display: flex; gap: 16px; }
-.pestanas { position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); background: #0e1513; border-top: 2px solid var(--borde); z-index: 5; }
+.pestanas { position: sticky; top: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 8px 0; background: var(--fondo); z-index: 5; }
 .pestanas button { min-height: 52px; border: 2px solid var(--borde); border-radius: 14px; background: var(--panel); color: var(--suave); font: 600 17px 'Rajdhani', sans-serif; cursor: pointer; }
 .pestanas button.activa { background: var(--lima); color: #1b2210; border-color: var(--lima); }
 .modos { justify-content: center; }
