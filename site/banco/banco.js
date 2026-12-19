@@ -302,6 +302,17 @@ ui.cargar.addEventListener('click', () => {
         sistema(`Cargado ${elegido.nombre} en el cuadro de texto. Pulsa «Enviar y ejecutar».`);
     }
 });
+// Ajustes: un solo botón que carga sumo_master_v2.py, lo envía y (al arrancar) lee sus ajustes.
+$('aj-enviar').addEventListener('click', () => {
+    const maestro = PROGRAMAS_REPO.find((p) => p.nombre.startsWith('sumo_master_v2'));
+    if (!maestro) {
+        error('No encuentro sumo_master_v2.py en el repositorio de la web.');
+        return;
+    }
+    ui.codigo.value = maestro.texto;
+    sistema('Enviando sumo_master_v2.py: al arrancar se leerán sus ajustes.');
+    void enviar();
+});
 ui.limpiar.addEventListener('click', () => {
     ui.salida.textContent = '';
 });
@@ -323,6 +334,7 @@ function irA(nombre) {
         b.setAttribute('aria-current', b.dataset.ir === nombre ? 'page' : 'false');
     }
     if (nombre === 'mando' || nombre === 'datos') datos.alMostrar();
+    if (nombre === 'ajustes') ajustes.alMostrar();
     if (window.location.hash !== `#${nombre}`) window.history.replaceState(null, '', `#${nombre}`);
 }
 for (const b of botonesPestana) b.addEventListener('click', () => irA(b.dataset.ir));

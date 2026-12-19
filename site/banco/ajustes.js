@@ -296,6 +296,10 @@ export function crearAjustes({ enviar, sistema }) {
             programaCorriendo = true;
             window.setTimeout(leer, 1500);
         },
+        /** Se abre la pestaña Ajustes: si el programa corre y aún no hay lista, la pide. */
+        alMostrar() {
+            if (programaCorriendo && ajustes.length === 0 && recibiendo === null) leer();
+        },
         programaParado() {
             programaCorriendo = false;
             if (ajustes.length > 0) {
