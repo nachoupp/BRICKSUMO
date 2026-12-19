@@ -64,3 +64,12 @@ h3 { margin: 6px 0 0; font-size: 15px; color: var(--suave); }
 h1, h2 { font-family: 'Zen Dots', 'Zen Kaku Gothic New', sans-serif; color: #7fe9ff; text-shadow: 0 0 8px rgb(127 233 255 / 55%), 2px 0 0 rgb(255 106 213 / 35%); font-weight: 400; }
 h1 { font-size: 24px; }
 h2 { font-size: 16px; }
+
+/* Armas de cada robot: amarillo = martillo, azul = elevador y pala */
+.aj-robot { margin: 10px 0 4px; font: 400 13px 'Zen Dots', sans-serif; letter-spacing: 1px; color: var(--suave); }
+.aj-robot-amarillo { color: #ffd23f; }
+.aj-robot-azul { color: #7fb2ff; }
+.ajuste.aj-amarillo { border-left: 4px solid #ffd23f; padding-left: 10px; }
+.ajuste.aj-azul { border-left: 4px solid #4c8dff; padding-left: 10px; }
+.aj-amarillo .aj-rango, .aj-amarillo input[type="checkbox"] { accent-color: #ffd23f; }
+.aj-azul .aj-rango, .aj-azul input[type="checkbox"] { accent-color: #4c8dff; }

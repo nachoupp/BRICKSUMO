@@ -16,6 +16,11 @@ const GRUPOS = [
     ['Personalidad', /^(VOLUMEN_GENERAL|PITIDO_INGENIERO|SEGUNDOS_KO)$/],
 ];
 
+// De qué robot es cada arma: el amarillo lleva el martillo y el azul el elevador y la pala.
+const ARMA_AMARILLO = /^(VELOCIDAD_GOLPE|ANGULO_GOLPE)$/;
+const ARMA_AZUL = /^(VELOCIDAD_ELEVADOR|VELOCIDAD_PALA|LIFT_|SCOOP_|TIEMPO_ARRIBA)/;
+const robotDelArma = (nombre) => (ARMA_AMARILLO.test(nombre) ? 'amarillo' : ARMA_AZUL.test(nombre) ? 'azul' : null);
+
 // Respuesta de DESC: "A NOMBRE=5 min=1 max=9 unidad=ms reinicio=0 | texto"
 const LINEA_DESC = /^A (\w+)=(-?\d+) min=(-?\d+) max=(-?\d+) unidad=(\S+) reinicio=([01]) \| (.*)$/;
 // Respuesta de SET: "OK NOMBRE=5" (a veces con un aviso entre paréntesis)
@@ -92,6 +97,8 @@ export function crearAjustes({ enviar, sistema }) {
 
     function control(a) {
         const div = crear('div', 'ajuste');
+        const dueno = robotDelArma(a.nombre);
+        if (dueno) div.classList.add(`aj-${dueno}`);
         const cab = crear('div', 'aj-cab');
         cab.append(crear('strong', '', a.nombre), crear('span', 'aj-texto', a.texto));
         if (a.reinicio) {
@@ -169,7 +176,22 @@ export function crearAjustes({ enviar, sistema }) {
                     if (det.open) abiertos.add(titulo);
                     else abiertos.delete(titulo);
                 });
-                det.append(crear('summary', '', `${titulo} (${items.length})`), ...items.map(control));
+                const hijos = [];
+                if (titulo === 'Armas') {
+                    const bloques = [
+                        ['amarillo', 'AMARILLO · MARTILLO'],
+                        ['azul', 'AZUL · ELEVADOR Y PALA'],
+                        [null, 'Comunes'],
+                    ];
+                    for (const [dueno, rotulo] of bloques) {
+                        const propios = items.filter((a) => robotDelArma(a.nombre) === dueno);
+                        if (propios.length === 0) continue;
+                        hijos.push(crear('p', `aj-robot ${dueno ? `aj-robot-${dueno}` : ''}`, rotulo), ...propios.map(control));
+                    }
+                } else {
+                    hijos.push(...items.map(control));
+                }
+                det.append(crear('summary', '', `${titulo} (${items.length})`), ...hijos);
                 return det;
             }),
         );
