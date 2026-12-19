@@ -665,3 +665,27 @@ body {
 .arbitro .punto {
     box-shadow: 0 0 0 1px rgb(127 233 255 / 25%), 0 6px 0 rgb(0 0 0 / 45%);
 }
+
+/* Orbitron y Zen Dots tachan el cero y no tienen «½»: cifras y medios puntos en Rajdhani */
+.marcador,
+.puntos,
+.punto .p-mas,
+.punto .p-marca,
+.panel dd {
+    font-family: var(--cuerpo);
+    font-weight: 700;
+}
+
+.marcador {
+    font-size: 40px;
+    padding: 0 18px;
+    gap: 14px;
+}
+
+.punto .p-mas {
+    font-size: 78px;
+}
+
+.punto .p-marca b {
+    font-size: 30px;
+}
