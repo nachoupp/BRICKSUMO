@@ -199,7 +199,6 @@ RANGOS = [
     ("MARCHA_3",              50, 1000, "mm/s", "marcha 3: ¡ataque!", False),
     ("ACELERACION",           100, 1000, "mm/s²", "aceleración de las ruedas", False),
     ("OPERAR_TUMBADO",        0, 1, "", "¿se mueven las ruedas si está volcado?", False),
-    ("UMBRAL_IMPACTO",        2000, 30000, "mm/s2", "sensibilidad del detector de choques (menos = más sensible)", False),
     ("VELOCIDAD_GOLPE",       500, 1000, "deg/s", "rapidez del martillo", False),
     ("ANGULO_GOLPE",          45, 180, "deg", "recorrido del martillo", False),
     ("VELOCIDAD_ELEVADOR",    100, 800, "deg/s", "velocidad del elevador", False),
@@ -225,6 +224,8 @@ RANGOS = [
     ("VOLUMEN_GENERAL",       0, 10, "", "volumen del altavoz", False),
     ("PITIDO_INGENIERO",      0, 1, "", "¿pita al entrar en modo ingeniero?", False),
     ("SEGUNDOS_KO",           3, 20, "s", "cuenta atrás al volcar", False),
+    # Los ajustes nuevos van SIEMPRE al final: así lo guardado en el hub sigue valiendo.
+    ("UMBRAL_IMPACTO",        2000, 30000, "mm/s2", "sensibilidad del detector de choques (menos = más sensible)", False),
 ]
 
 # Une cada número de la consola con su rango: AJUSTES[nombre] = [valor, mín, máx, unidad, texto, reinicio]
@@ -256,23 +257,26 @@ ORIGINALES = {n: d[0] for n, d in AJUSTES.items()}    # para RESET
 hub = PrimeHub(broadcast_channel=CANAL_BROADCAST, observe_channels=[CANAL_BROADCAST])
 
 FORMATO = "<" + "h" * (len(NOMBRES) + 2)     # firma + huella + un entero por ajuste
-FIRMA = 8100 + len(NOMBRES)                  # cambia sola si añades o quitas ajustes
+FIRMA = 8100                                 # 8100 + cuántos ajustes se guardaron
 
-def huella():
-    """Resumen de los números escritos en la consola de arriba.
+def huella(k):
+    """Resumen de los k primeros números de la consola de arriba.
     Si alguien los edita, la huella cambia y se ignora lo guardado."""
-    return sum(ORIGINALES[n] * (i + 1) for i, n in enumerate(NOMBRES)) % 30000
+    return sum(ORIGINALES[n] * (i + 1) for i, n in enumerate(NOMBRES[:k])) % 30000
 
 def cargar():
-    datos = ustruct.unpack(FORMATO, hub.system.storage(0, read=ustruct.calcsize(FORMATO)))
-    if datos[0] != FIRMA or datos[1] != huella():
+    """Carga lo guardado. Vale aunque se hayan añadido ajustes nuevos al final del programa."""
+    firma, hue = ustruct.unpack("<hh", hub.system.storage(0, read=4))
+    k = firma - FIRMA
+    if k < 1 or k > len(NOMBRES) or hue != huella(k):
         return False                         # nada guardado, o el código se ha editado después
-    for nombre, valor in zip(NOMBRES, datos[2:]):
+    datos = ustruct.unpack("<" + "h" * k, hub.system.storage(4, read=2 * k))
+    for nombre, valor in zip(NOMBRES, datos):
         AJUSTES[nombre][0] = valor
     return True
 
 def guardar():
-    hub.system.storage(0, write=ustruct.pack(FORMATO, FIRMA, huella(), *[aj(n) for n in NOMBRES]))
+    hub.system.storage(0, write=ustruct.pack(FORMATO, FIRMA + len(NOMBRES), huella(len(NOMBRES)), *[aj(n) for n in NOMBRES]))
 
 if cargar():
     print("OK usando los ajustes guardados en el hub (escribe RESET para volver a los del código)")
@@ -357,6 +361,8 @@ telemetria = False
 # --- Mando desde la app (joystick y botones) ---
 HOMBRE_MUERTO = 500                          # ms sin órdenes J -> el robot se para
 app_avance = app_giro = 0                    # -100..100 % (orden J)
+app_activa = False                           # True en cuanto llega una orden J o B1-B4 de la app
+crono_app = StopWatch()
 reloj_app = StopWatch()
 
 def describir(n):
@@ -366,11 +372,14 @@ def describir(n):
 
 def ejecutar(orden):
     """Interpreta una línea de texto. Responde siempre con OK o ERR."""
-    global telemetria, app_avance, app_giro, marcha_actual
+    global telemetria, app_avance, app_giro, marcha_actual, app_activa
     partes = orden.upper().split()
     if not partes:
         return
     cmd = partes[0]
+    if cmd == "J" or cmd in ("B1", "B2", "B3", "B4"):
+        app_activa = True                    # alguien conduce desde la app: no hace falta el mando LEGO
+        crono_app.reset()
     if cmd in ("AYUDA", "?"):
         print("OK órdenes: GET | SET NOMBRE VALOR | SAVE | LOAD | RESET | DESC | TEL ON/OFF | VER | GOLPE | MODO 1-4 | HACK 1-5 (probar un hackeo)")
         print("OK app: J avance giro (-100..100, se para si no llega otra en 0,5 s) | B1 golpe | B2 modo | B3 especial | B4 marcha")
@@ -662,10 +671,13 @@ def lanzar_hack():
 hub.display.char("C")                        # C = conectando: pulsa el botón verde del mando
 print("OK esperando el mando... (escribe AYUDA)")
 mando = None
-while mando is None:
+while mando is None and not app_activa:
     leer_consola()                           # la consola funciona aunque no haya mando
     mando = conectar_mando(1000)
-print("OK mando conectado")
+if mando is None:
+    print("OK sin mando LEGO: se conduce desde la app")
+else:
+    print("OK mando conectado")
 hub.speaker.beep(1000, 200)
 
 set_modo(modo_actual)                         # respeta el modo elegido desde la consola
@@ -695,8 +707,8 @@ while True:
             mando, botones = None, ()
             crono_reconexion.reset()
             print("ERR mando desconectado")
-    elif crono_reconexion.time() > 2000:
-        db.stop()                            # sin mando, robot quieto
+    elif crono_reconexion.time() > 2000 and not (app_activa and crono_app.time() < 5000):
+        db.stop()                            # sin mando ni app, robot quieto
         hub.display.char("C")
         mando = conectar_mando(500)
         crono_reconexion.reset()

@@ -37,6 +37,7 @@ function nuevoRobot(id) {
         armaAnt: null,
         ultimoGolpe: 0,
         tieneImu: false,
+        volcadoDesde: null,
         impAnt: null,
         ultimoImpacto: -Infinity,
         golpePendiente: null,
@@ -216,6 +217,15 @@ function telemetria(robot, linea) {
     if (d.mando) poner(robot, 'mando', d.mando === '1' ? 'Sí' : 'No', d.mando !== '1');
     const caido = d.caido === '1';
     poner(robot, 'caido', caido ? '¡SÍ!' : 'No', caido);
+    // Aviso al volcar y al levantarse (haya combate en marcha o no)
+    if (caido && robot.volcadoDesde === null) {
+        robot.volcadoDesde = performance.now();
+        cartel('¡VOLCADO!', `${NOMBRE[robot.id]} está tumbado`, 2500);
+        suceso(robot.id, 'ha volcado');
+    } else if (!caido && robot.volcadoDesde !== null) {
+        suceso(robot.id, `se ha levantado (${Math.round((performance.now() - robot.volcadoDesde) / 1000)} s tumbado)`);
+        robot.volcadoDesde = null;
+    }
     sprites[robot.id].classList.toggle('caido', caido);
     const hack = Number(d.hack ?? 0);
     poner(robot, 'hack', HACKEOS[hack] ?? '—', hack > 0);
@@ -446,6 +456,7 @@ function alDesconectar(robot) {
     if (robot.session === null) return;
     robot.session = null;
     robot.enMarcha = false;
+    robot.volcadoDesde = null;
     registrar(robot, 'Se ha desconectado.');
     suceso(robot.id, 'se ha desconectado');
     actualizarRobot(robot);
@@ -704,6 +715,15 @@ setInterval(() => {
     }
     pintarCombate();
 }, 200);
+
+// Tiempo que lleva cada robot tumbado, en su panel
+setInterval(() => {
+    for (const robot of Object.values(robots)) {
+        if (robot.volcadoDesde !== null) {
+            poner(robot, 'caido', `¡SÍ! ${Math.round((performance.now() - robot.volcadoDesde) / 1000)} s`, true);
+        }
+    }
+}, 500);
 
 // ---------- Arranque ----------
 dibujarRadar();
