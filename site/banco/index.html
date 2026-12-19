@@ -3,8 +3,8 @@
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>BRICKSUMO · App</title>
-        <meta name="description" content="Mando, ajustes, datos y código para tus robots Pybricks." />
+        <title>BRICKSUMO · Banco de pruebas</title>
+        <meta name="description" content="Conecta un hub Pybricks, envía un programa y usa su consola." />
         <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Dots&family=Rajdhani:wght@500;600;700&family=Orbitron:wght@500;700;900&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" />
         <link rel="stylesheet" href="./banco.css" />
@@ -13,18 +13,11 @@
         <main class="banco">
             <header class="cabecera">
                 <div>
-                    <p class="etiqueta">BRICKSUMO · app para Chromebook y Android</p>
-                    <h1>App</h1>
+                    <p class="etiqueta">BRICKSUMO</p>
+                    <h1>Banco de pruebas</h1>
                 </div>
-                <nav class="enlaces"><a href="../combate/">Modo combate</a> <a href="../">Portada</a></nav>
+                <a href="../">Volver a la portada</a>
             </header>
-
-            <nav class="pestanas" aria-label="Secciones de la app">
-            <button type="button" data-ir="mando" class="activa">Mando</button>
-            <button type="button" data-ir="ajustes">Ajustes</button>
-            <button type="button" data-ir="datos">Datos</button>
-            <button type="button" data-ir="codigo">Código</button>
-        </nav>
 
             <p id="aviso-navegador" class="aviso" hidden>
                 Este navegador no tiene Web Bluetooth. Usa Chrome o Edge en un Chromebook,
@@ -32,7 +25,7 @@
             </p>
 
             <section class="tarjeta" aria-labelledby="t-hub">
-                <h2 id="t-hub">Conexión</h2>
+                <h2 id="t-hub">1 · Hub</h2>
                 <div class="fila">
                     <button id="conectar" type="button">Conectar</button>
                     <button id="reconectar" type="button" class="secundario" disabled>
@@ -50,47 +43,35 @@
                 </dl>
             </section>
 
-            <section class="tarjeta pestana" id="pestana-mando" data-pestana="mando" aria-labelledby="t-mando">
-                <h2 id="t-mando">Mando</h2>
-                <div class="fila modos">
-                    <button type="button" class="secundario" data-mando="MODO 1" disabled>Manual</button>
-                    <button type="button" class="secundario" data-mando="MODO 2" disabled>Evasión</button>
-                    <button type="button" class="secundario" data-mando="MODO 3" disabled>Radar</button>
-                    <button type="button" class="secundario" data-mando="MODO 4" disabled>Hacker</button>
+            <section class="tarjeta" aria-labelledby="t-programa">
+                <h2 id="t-programa">2 · Programa</h2>
+                <div class="fila">
+                    <label for="lista-programas">Programa del repositorio</label>
+                    <select id="lista-programas"></select>
+                    <button id="cargar-programa" type="button" class="secundario">Cargar en el cuadro</button>
                 </div>
-                <div class="mando">
-                    <div id="mando-zona" class="joystick apagado" role="application" aria-label="Joystick: arrastra para mover el robot">
-                        <div id="mando-palanca" class="palanca"></div>
-                    </div>
-                    <div class="mando-lado">
-                        <dl class="lecturas">
-                            <div><dt>AVANCE</dt><dd id="mando-avance">0 %</dd></div>
-                            <div><dt>GIRO</dt><dd id="mando-giro">0 %</dd></div>
-                        </dl>
-                        <button type="button" class="golpe" data-mando="B1" disabled>GOLPE</button>
-                        <div class="fila">
-                            <button type="button" class="secundario" data-mando="B4" disabled>Marcha</button>
-                            <button type="button" class="secundario" data-mando="B3" disabled>Especial</button>
-                            <button type="button" class="secundario" data-mando="B2" disabled>Cambiar modo</button>
-                        </div>
-                        <p id="mando-marcha" class="nota">MARCHA — · —</p>
-                    </div>
+                <label for="codigo">Programa Python que se enviará (también puedes pegar el tuyo)</label>
+                <textarea id="codigo" spellcheck="false" rows="14">from pybricks.hubs import PrimeHub
+from pybricks.tools import wait
+
+hub = PrimeHub()
+print("Hola desde el hub")
+hub.display.text("HOLA")
+wait(500)
+</textarea>
+                <div class="fila">
+                    <button id="enviar" type="button" disabled>Enviar y ejecutar</button>
+                    <button id="parar" type="button" class="secundario" disabled>Parar</button>
+                    <span id="progreso" class="nota" aria-live="polite"></span>
                 </div>
-                <p class="nota">
-                    Teclado: flechas o WASD mueven, barra espaciadora golpea, G cambia la marcha, E es el especial y M el modo.
-                    Necesita sumo_master_v2.py en marcha. Pon el robot en el aire la primera vez.
-                </p>
             </section>
 
-            <section class="tarjeta pestana" id="pestana-ajustes" data-pestana="ajustes" aria-labelledby="t-ajustes" hidden>
-                <h2 id="t-ajustes">Ajustes en vivo</h2>
+            <section class="tarjeta" aria-labelledby="t-ajustes">
+                <h2 id="t-ajustes">3 · Ajustes en vivo</h2>
                 <p class="nota">
                     Mueve un control y el robot lo recibe al momento (orden SET). Los límites son los del propio
                     programa. «Guardar en el hub» los conserva al apagar. Necesita sumo_master_v2.py en marcha.
                 </p>
-                <div class="fila">
-                    <button id="aj-enviar" type="button" data-aj disabled>Enviar sumo_master_v2.py al hub y leer ajustes</button>
-                </div>
                 <div class="fila">
                     <button id="aj-leer" type="button" class="secundario" data-aj disabled>Leer ajustes del hub</button>
                     <button id="aj-guardar" type="button" data-aj disabled>Guardar en el hub</button>
@@ -121,38 +102,8 @@
                 <div id="aj-datos" class="aj-datos" aria-live="off"></div>
             </section>
 
-            <section class="tarjeta pestana" id="pestana-datos" data-pestana="datos" aria-labelledby="t-datos" hidden>
-                <h2 id="t-datos">Datos del robot</h2>
-                <p id="datos-estado" class="nota" aria-live="polite"></p>
-                <dl id="datos-rejilla" class="rejilla-datos"></dl>
-            </section>
-
-            <div class="pestana" id="pestana-codigo" data-pestana="codigo" hidden>
-            <section class="tarjeta" aria-labelledby="t-programa">
-                <h2 id="t-programa">Programa</h2>
-                <div class="fila">
-                    <label for="lista-programas">Programa del repositorio</label>
-                    <select id="lista-programas"></select>
-                    <button id="cargar-programa" type="button" class="secundario">Cargar en el cuadro</button>
-                </div>
-                <label for="codigo">Programa Python que se enviará (también puedes pegar el tuyo)</label>
-                <textarea id="codigo" spellcheck="false" rows="14">from pybricks.hubs import PrimeHub
-from pybricks.tools import wait
-
-hub = PrimeHub()
-print("Hola desde el hub")
-hub.display.text("HOLA")
-wait(500)
-</textarea>
-                <div class="fila">
-                    <button id="enviar" type="button" disabled>Enviar y ejecutar</button>
-                    <button id="parar" type="button" class="secundario" disabled>Parar</button>
-                    <span id="progreso" class="nota" aria-live="polite"></span>
-                </div>
-            </section>
-
             <section class="tarjeta" aria-labelledby="t-consola">
-                <h2 id="t-consola">Consola</h2>
+                <h2 id="t-consola">4 · Consola</h2>
                 <pre id="salida" class="salida" aria-live="polite"></pre>
                 <form id="form-orden" class="fila">
                     <label for="orden" class="oculto">Orden para el hub</label>
@@ -162,7 +113,6 @@ wait(500)
                     <button id="limpiar" type="button" class="secundario">Limpiar</button>
                 </form>
             </section>
-        </div>
         </main>
         <script type="module" src="./banco.js"></script>
     </body>
