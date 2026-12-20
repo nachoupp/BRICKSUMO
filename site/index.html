@@ -210,6 +210,22 @@
                     </details>
 
                     <details class="t-bloque">
+                        <summary>EQUILIBRISTA</summary>
+                        <p class="nota">Solo para el programa equilibrista.py. Calibrar: sujeta el robot de pie en su punto de equilibrio y pulsa «Calibrar» (luego «Guardar en el robot»). Para afinar: activa los datos rápidos, prueba 10-20 s y pulsa «Copiar datos» para pegarlos en el chat.</p>
+                        <div class="fila">
+                            <button type="button" data-orden="CALIBRAR" disabled>🎯 Calibrar</button>
+                            <button type="button" class="secundario" data-orden="LEVANTAR" disabled>⤴ Levantarse</button>
+                            <button type="button" class="secundario" data-orden="SENTAR" disabled>⤵ Sentarse</button>
+                        </div>
+                        <div class="fila">
+                            <button type="button" class="secundario" data-orden="TEL RAPIDA ON" disabled>⏺ Datos rápidos</button>
+                            <button type="button" class="secundario" data-orden="TEL RAPIDA OFF" disabled>⏹ Parar datos</button>
+                            <button type="button" class="secundario" data-copiar-datos>📋 Copiar datos</button>
+                            <span class="nota" data-campo="datosp">0 líneas</span>
+                        </div>
+                    </details>
+
+                    <details class="t-bloque">
                         <summary>CONSOLA</summary>
                         <pre class="salida" data-consola aria-live="polite"></pre>
                         <form class="fila" data-form>
@@ -303,6 +319,22 @@
                             <button type="button" class="secundario" data-orden="BORRAR 2" disabled>↺ Victoria de serie</button>
                         </div>
                         <p class="nota">Al pulsar Grabar, el hub cuenta 3, 2, 1 y pita: mueve el robot. Termina con «Terminar grabación» o con el botón Bluetooth del hub. También se graba desde el modo ingeniero (I = inicio, G = ganador).</p>
+                    </details>
+
+                    <details class="t-bloque">
+                        <summary>EQUILIBRISTA</summary>
+                        <p class="nota">Solo para el programa equilibrista.py. Calibrar: sujeta el robot de pie en su punto de equilibrio y pulsa «Calibrar» (luego «Guardar en el robot»). Para afinar: activa los datos rápidos, prueba 10-20 s y pulsa «Copiar datos» para pegarlos en el chat.</p>
+                        <div class="fila">
+                            <button type="button" data-orden="CALIBRAR" disabled>🎯 Calibrar</button>
+                            <button type="button" class="secundario" data-orden="LEVANTAR" disabled>⤴ Levantarse</button>
+                            <button type="button" class="secundario" data-orden="SENTAR" disabled>⤵ Sentarse</button>
+                        </div>
+                        <div class="fila">
+                            <button type="button" class="secundario" data-orden="TEL RAPIDA ON" disabled>⏺ Datos rápidos</button>
+                            <button type="button" class="secundario" data-orden="TEL RAPIDA OFF" disabled>⏹ Parar datos</button>
+                            <button type="button" class="secundario" data-copiar-datos>📋 Copiar datos</button>
+                            <span class="nota" data-campo="datosp">0 líneas</span>
+                        </div>
                     </details>
 
                     <details class="t-bloque">

@@ -59,6 +59,7 @@ function nuevoRobot(id) {
         cola: Promise.resolve(), // órdenes por stdin de una en una (joystick, faders, consola…)
         ajustes: null,
         mando: null,
+        datosP: [], // datos rápidos del equilibrista (líneas «P …»)
     };
 }
 const robots = { azul: nuevoRobot('azul'), amarillo: nuevoRobot('amarillo') };
@@ -194,6 +195,13 @@ function robotSvg(svg, x, y, rumbo, color, oscuro, etiqueta) {
 function alLinea(robot, linea) {
     if (linea.startsWith('T ')) {
         telemetria(robot, linea);
+        return;
+    }
+    if (linea.startsWith('P ')) {
+        // datos rápidos del equilibrista: se guardan para copiarlos, no se enseñan
+        robot.datosP.push(linea.slice(2));
+        if (robot.datosP.length > 4000) robot.datosP.splice(0, robot.datosP.length - 4000);
+        if (robot.datosP.length % 25 === 0) poner(robot, 'datosp', `${robot.datosP.length} líneas`);
         return;
     }
     if (asistente?.alLinea(robot, linea)) return; // explorador del asistente: lecturas en directo
@@ -957,6 +965,17 @@ function iniciarTaller() {
             caja.value = '';
             if (!robot.enMarcha) consola(robot, '· El programa no está en marcha: nadie responde. Pulsa «Arrancar programa».', 'sis');
             void mandar(robot, texto);
+        });
+        col.querySelector('[data-copiar-datos]')?.addEventListener('click', () => {
+            const texto = robot.datosP.join('\n');
+            navigator.clipboard
+                .writeText(texto)
+                .then(() => {
+                    consola(robot, `· ${robot.datosP.length} líneas de datos copiadas: pégalas en el chat.`, 'sis');
+                    robot.datosP = [];
+                    poner(robot, 'datosp', '0 líneas');
+                })
+                .catch(() => consola(robot, '✗ No se pudieron copiar los datos.', 'sis'));
         });
         form.querySelector('[data-limpiar]').addEventListener('click', () => {
             col.querySelector('[data-consola]').textContent = '';
