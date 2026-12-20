@@ -822,7 +822,7 @@ while True:
     if telemetria and crono_tel.time() > 200:
         crono_tel.reset()
         arma = arma_motor.angle() if arma_motor else elevador_motor.angle()
-        cabeceo, lado = hub.imu.tilt()       # inclinación en grados para el nivel de la app
+        cabeceo, lado = hub.imu.tilt()       # grados: + adelante / + derecha (hub con botones arriba y USB al frente)
         print("T modo={} marcha={} dist={} arma={} caido={} mando={} vel={} giro={} hack={} imp={} cab={} lad={} gol={}".format(
             NOMBRES_MODO[modo_actual - 1], marcha_actual, sensor_ojos.distance(), arma,
             int(caido), int(mando is not None), velocidad, giro, efecto, impactos,

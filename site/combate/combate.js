@@ -234,18 +234,31 @@ function telemetria(robot, linea) {
     if (d.vel) poner(robot, 'vel', `${d.vel} mm/s`);
     if (d.mando) for (const led of campo(robot, 'led-mando')) led.classList.toggle('on', d.mando === '1');
     const caido = d.caido === '1';
-    // Nivel de agua: el agua se queda horizontal y se inclina respecto al robot como en un nivel de burbuja
+    // Nivel visto desde arriba. El hub va siempre con los botones arriba y el USB al frente, que es la
+    // orientación por defecto de Pybricks: cab > 0 = se inclina hacia delante, lad > 0 = hacia la derecha.
+    // La bola rueda hacia el lado que baja.
     const cab = Number(d.cab);
     const lad = Number(d.lad);
     const hayNivel = Number.isFinite(cab) && Number.isFinite(lad);
+    const adelante = hayNivel ? cab : 0; // grados hacia delante (negativo = hacia atrás)
+    const derecha = hayNivel ? lad : 0; // grados hacia la derecha (negativo = hacia la izquierda)
+    const incl = Math.round(Math.hypot(adelante, derecha));
     for (const nivel of campo(robot, 'nivel')) {
         nivel.classList.toggle('caido', caido);
-        const agua = nivel.querySelector('.agua');
-        agua.style.transform = hayNivel && !caido ? `translateY(${Math.max(-40, Math.min(40, cab)) * 0.5}px) rotate(${-lad}deg)` : '';
+        const lim = (g) => Math.max(-35, Math.min(35, g)) * 1.4; // 1,4 unidades por grado: anillos a 10°, 20° y 30°
+        const bola = nivel.querySelector('.bola');
+        bola.setAttribute('transform', `translate(${lim(derecha)} ${lim(-adelante)})`);
+        bola.classList.toggle('media', incl >= 15 && incl < 30);
+        bola.classList.toggle('alta', incl >= 30);
+        const dirs = { adelante: adelante >= 5, atras: adelante <= -5, derecha: derecha >= 5, izquierda: derecha <= -5 };
+        for (const f of nivel.querySelectorAll('.flecha')) f.classList.toggle('on', !caido && dirs[f.dataset.dir]);
     }
     if (robot.volcadoDesde === null || !caido) {
-        const incl = hayNivel ? Math.round(Math.max(Math.abs(cab), Math.abs(lad))) : 0;
-        poner(robot, 'caido', caido ? '¡TUMBADO!' : incl >= 15 ? `inclinado ${incl}°` : 'de pie', caido || incl >= 15);
+        const partes = [];
+        if (Math.abs(adelante) >= 3) partes.push(`${adelante > 0 ? 'adelante' : 'atrás'} ${Math.round(Math.abs(adelante))}°`);
+        if (Math.abs(derecha) >= 3) partes.push(`${derecha > 0 ? 'derecha' : 'izquierda'} ${Math.round(Math.abs(derecha))}°`);
+        const texto = caido ? '¡TUMBADO!' : !hayNivel ? 'de pie' : partes.length ? partes.join(' · ') : 'plano';
+        poner(robot, 'caido', texto, caido || incl >= 15);
     }
     // Aviso al volcar y al levantarse (haya combate en marcha o no)
     if (caido && robot.volcadoDesde === null) {
