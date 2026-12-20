@@ -3,12 +3,17 @@
 
 const PERIODO_MS = 80;
 
-export function crearMando({ enviar }) {
-    const $ = (id) => document.getElementById(id);
-    const zona = $('mando-zona');
-    const palanca = $('mando-palanca');
-    const lAvance = $('mando-avance');
-    const lGiro = $('mando-giro');
+/**
+ * @param raiz     elemento del mando de este robot (data-m="zona", "palanca", "avance", "giro" y botones data-mando)
+ * @param teclas   { mover: {arriba, abajo, izq, der}, botones: {tecla: orden} } en minúsculas
+ * @param activo   () => boolean: si el teclado debe actuar ahora (por ejemplo, solo en el Taller)
+ */
+export function crearMando({ raiz, enviar, teclas: mapa, activo: visible = () => true }) {
+    const $ = (nombre) => raiz.querySelector(`[data-m="${nombre}"]`);
+    const zona = $('zona');
+    const palanca = $('palanca');
+    const lAvance = $('avance');
+    const lGiro = $('giro');
 
     let conectado = false;
     let tactil = { avance: 0, giro: 0 };
@@ -17,10 +22,10 @@ export function crearMando({ enviar }) {
     let ceros = 0; // envíos de "J 0 0" que faltan tras soltar
 
     function teclado() {
-        const arriba = teclas.has('arrowup') || teclas.has('w');
-        const abajo = teclas.has('arrowdown') || teclas.has('s');
-        const izq = teclas.has('arrowleft') || teclas.has('a');
-        const der = teclas.has('arrowright') || teclas.has('d');
+        const arriba = teclas.has(mapa.mover.arriba);
+        const abajo = teclas.has(mapa.mover.abajo);
+        const izq = teclas.has(mapa.mover.izq);
+        const der = teclas.has(mapa.mover.der);
         return { avance: (arriba ? 100 : 0) - (abajo ? 100 : 0), giro: (der ? 100 : 0) - (izq ? 100 : 0) };
     }
 
@@ -87,13 +92,14 @@ export function crearMando({ enviar }) {
     const activo = (e) => {
         const t = e.target;
         if (t instanceof HTMLElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName)) return false;
-        return conectado;
+        return conectado && visible();
     };
-    const MAPA_BOTON = { ' ': 'B1', e: 'B3', m: 'B2', g: 'B4' };
+    const MAPA_BOTON = mapa.botones;
+    const MOVER = Object.values(mapa.mover);
     window.addEventListener('keydown', (e) => {
         if (!activo(e) || e.ctrlKey || e.metaKey || e.altKey) return;
         const k = e.key.toLowerCase();
-        if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(k)) {
+        if (MOVER.includes(k)) {
             e.preventDefault();
             teclas.add(k);
         } else if (MAPA_BOTON[k] && !e.repeat) {
@@ -105,14 +111,14 @@ export function crearMando({ enviar }) {
     window.addEventListener('blur', () => teclas.clear());
 
     // ---------- Botones ----------
-    for (const b of document.querySelectorAll('[data-mando]')) {
+    for (const b of raiz.querySelectorAll('[data-mando]')) {
         b.addEventListener('click', () => void enviar(b.dataset.mando));
     }
 
     return {
         habilitar(c) {
             conectado = c;
-            for (const b of document.querySelectorAll('[data-mando]')) b.disabled = !c;
+            for (const b of raiz.querySelectorAll('[data-mando]')) b.disabled = !c;
             zona.classList.toggle('apagado', !c);
             if (!c) {
                 tactil = { avance: 0, giro: 0 };

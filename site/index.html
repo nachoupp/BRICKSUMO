@@ -4,10 +4,472 @@
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>BRICKSUMO</title>
-        <meta http-equiv="refresh" content="0; url=./banco/" />
+        <meta name="description" content="BRICKSUMO: taller y dojo para robots de sumo LEGO con Pybricks." />
         <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Zen+Dots&family=Rajdhani:wght@500;600;700&family=Orbitron:wght@500;700;900&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap"
+        />
+        <link rel="stylesheet" href="./combate/combate.css" />
+        <link rel="stylesheet" href="./taller.css" />
     </head>
     <body>
-        <p>BRICKSUMO · <a href="./banco/">Entrar al Taller</a> · <a href="./combate/">Ir al Dojo</a></p>
+        <main class="dojo app">
+            <p id="aviso-navegador" class="aviso" hidden>
+                Este navegador no tiene Web Bluetooth. Usa Chrome en un Chromebook, Windows, Mac o Android.
+            </p>
+
+            <nav class="pantallas" aria-label="Pantallas de la app">
+                <span class="marca">BRICKSUMO</span>
+                <a class="pantalla" href="#taller" data-vista="taller">TALLER</a>
+                <a class="pantalla" href="#dojo" data-vista="dojo">DOJO</a>
+                <button type="button" id="rueda" class="rueda" aria-label="Configuración" title="Configuración">⚙</button>
+            </nav>
+
+            <dialog id="config" class="config">
+                <h2>Configuración</h2>
+                <dl class="config-datos">
+                    <div><dt>App</dt><dd>BRICKSUMO v0.1.0</dd></div>
+                    <div><dt>Navegador</dt><dd id="config-navegador">—</dd></div>
+                </dl>
+                <p class="nota">Esta app no guarda nada en el navegador: los ajustes viven en cada robot (Guardar en el robot) y los programas, en tus archivos.</p>
+                <p class="nota">El nombre Bluetooth de cada hub se pone al instalar el firmware de Pybricks (en code.pybricks.com, opción del nombre del hub).</p>
+                <p class="fila"><a href="./estado/">Estado del proyecto</a> · <a href="https://github.com/nachoupp/BRICKSUMO" rel="noreferrer">Repositorio</a></p>
+                <button type="button" id="config-cerrar" class="secundario">Cerrar</button>
+            </dialog>
+
+            <!-- Marcador -->
+            <header class="hud">
+                <section class="placa azul" data-robot="azul" aria-label="Robot azul">
+                    <div class="placa-cab">
+                        <span class="nombre">1 · SUMO AZUL</span>
+                        <span class="info"><span data-campo="modo">—</span> · Marcha <span data-campo="marcha">—</span></span>
+                    </div>
+                    <div class="barra-cab"><span>VIDA</span><span class="pronto">llega en la capa 2</span></div>
+                    <div class="barra"><div class="relleno vida" style="width: 100%"></div></div>
+                    <div class="placa-pie">
+                        <span class="puntos"><span class="p-etq">PUNTOS</span><span class="orbes"></span><b data-campo="puntos">0</b></span>
+                        <span class="conexion" data-campo="conexion">Sin conectar</span>
+                        <button type="button" class="btn-conectar">Conectar azul</button>
+                        <button type="button" class="btn-reconectar secundario" hidden>Reconectar</button>
+                    </div>
+                </section>
+
+                <div class="centro">
+                    <span class="kanji">相撲</span>
+                    <span class="asalto" id="estado-combate">PREPARADOS</span>
+                    <span class="reloj" id="reloj">2:00</span>
+                    <span class="regla" id="regla">gana quien llega a 3 puntos</span>
+                </div>
+
+                <section class="placa amarillo" data-robot="amarillo" aria-label="Robot amarillo">
+                    <div class="placa-cab">
+                        <span class="info"><span data-campo="modo">—</span> · Marcha <span data-campo="marcha">—</span></span>
+                        <span class="nombre">SUMO AMARILLO · 2</span>
+                    </div>
+                    <div class="barra-cab"><span class="pronto">llega en la capa 2</span><span>VIDA</span></div>
+                    <div class="barra"><div class="relleno vida" style="width: 100%"></div></div>
+                    <div class="placa-pie">
+                        <button type="button" class="btn-conectar">Conectar amarillo</button>
+                        <button type="button" class="btn-reconectar secundario" hidden>Reconectar</button>
+                        <span class="conexion" data-campo="conexion">Sin conectar</span>
+                        <span class="puntos"><span class="p-etq">PUNTOS</span><span class="orbes"></span><b data-campo="puntos">0</b></span>
+                    </div>
+                </section>
+            </header>
+
+            <section id="vista-taller" class="taller" aria-label="Taller">
+                <details class="scripts" open>
+                <summary>PROGRAMAS</summary>
+                <div class="fila">
+                    <select id="lista-scripts" aria-label="Script"></select>
+                    <button type="button" id="abrir-script" class="secundario">Abrir .py…</button>
+                    <input type="file" id="archivo-script" accept=".py,text/x-python" multiple hidden />
+                    <button type="button" id="editar-script" class="secundario">Editar</button>
+                    <button type="button" id="descargar-script" class="secundario" title="Descarga el .py a tu ordenador">💾 Guardar en el ordenador</button>
+                    <button type="button" id="renombrar-script" class="secundario">✏️ Renombrar</button>
+                    <button type="button" id="duplicar-script" class="secundario">Duplicar</button>
+                    <button type="button" id="borrar-script" class="secundario">Quitar</button>
+                </div>
+                <p class="nota">Elige un programa, edítalo si quieres y envíalo a cada robot. La lista vive solo en esta página: pulsa «Guardar en el ordenador» para conservar tus cambios (el robot guarda el programa compilado, no el texto).</p>
+                <div class="enviar-robot azul" data-robot="azul">
+                    <span class="etq">AZUL</span>
+                    <span class="lleva">Lleva: —</span>
+                    <select class="tipo-robot" aria-label="Tipo de robot azul">
+                        <option value="">tipo: el del script</option>
+                        <option value="1">tipo 1 · martillo</option>
+                        <option value="2">tipo 2 · elevador y pala</option>
+                    </select>
+                    <button type="button" class="enviar-script" disabled>Enviar a AZUL</button>
+                    <span class="progreso" aria-live="polite"></span>
+                </div>
+                <div class="enviar-robot amarillo" data-robot="amarillo">
+                    <span class="etq">AMARILLO</span>
+                    <span class="lleva">Lleva: —</span>
+                    <select class="tipo-robot" aria-label="Tipo de robot amarillo">
+                        <option value="">tipo: el del script</option>
+                        <option value="1">tipo 1 · martillo</option>
+                        <option value="2">tipo 2 · elevador y pala</option>
+                    </select>
+                    <button type="button" class="enviar-script" disabled>Enviar a AMARILLO</button>
+                    <span class="progreso" aria-live="polite"></span>
+                </div>
+            </details>
+
+                <div class="taller-cols">
+                <section class="col-robot azul" data-col="azul" aria-label="Taller del robot azul">
+                    <h2>AZUL · ELEVADOR Y PALA</h2>
+                    <div class="fila">
+                        <button type="button" data-accion="arrancar" disabled>▶ Arrancar programa</button>
+                        <button type="button" data-accion="parar" class="secundario" disabled>■ Parar</button>
+                        <span class="col-conexion" data-campo="conexion">Sin conectar</span>
+                    </div>
+
+                    <details class="t-bloque" open>
+                        <summary>MANDO</summary>
+                        <div class="fila modos">
+                            <button type="button" class="secundario" data-mando="MODO 1" disabled>Manual</button>
+                            <button type="button" class="secundario" data-mando="MODO 2" disabled>Evasión</button>
+                            <button type="button" class="secundario" data-mando="MODO 3" disabled>Radar</button>
+                            <button type="button" class="secundario" data-mando="MODO 4" disabled>Hacker</button>
+                        </div>
+                        <div class="mando">
+                            <div data-m="zona" class="joystick apagado" role="application" aria-label="Joystick del robot azul">
+                                <div data-m="palanca" class="palanca"></div>
+                            </div>
+                            <div class="mando-lado">
+                                <dl class="lecturas">
+                                    <div><dt>AVANCE</dt><dd data-m="avance">0 %</dd></div>
+                                    <div><dt>GIRO</dt><dd data-m="giro">0 %</dd></div>
+                                </dl>
+                                <button type="button" class="golpe" data-mando="B1" disabled>GOLPE</button>
+                                <div class="fila">
+                                    <button type="button" class="secundario" data-mando="B4" disabled>Marcha</button>
+                                    <button type="button" class="secundario" data-mando="B3" disabled>Especial</button>
+                                    <button type="button" class="secundario" data-mando="B2" disabled>Modo</button>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="nota">Teclado: W A S D mueven, espacio golpea, G marcha, E especial, M modo. La primera vez, robot en el aire.</p>
+                    </details>
+
+                    <details class="t-bloque" open>
+                        <summary>AJUSTES</summary>
+                        <p class="nota">Mueve un fader y el robot lo nota al momento. Para que no se pierda al apagarlo, pulsa <b>Guardar en el robot</b>.</p>
+                        <div class="aj-botones">
+                            <button type="button" data-aj="guardar" disabled title="Graba los valores en el robot: los usará aunque lo apagues">💾 Guardar en el robot</button>
+                            <button type="button" data-aj="cargar" class="secundario" disabled title="Deshace lo que has movido y vuelve a lo último guardado">↩ Deshacer cambios</button>
+                            <button type="button" data-aj="leer" class="secundario" disabled title="Vuelve a pedir al robot sus ajustes">⟳ Leer del robot</button>
+                            <button type="button" data-aj="reset" class="secundario" disabled title="Vuelve a los valores escritos en el programa">🏭 Valores de fábrica</button>
+                        </div>
+                        <p data-aj="guardado" class="aj-guardado"></p>
+                        <p data-aj="estado" class="nota" aria-live="polite"></p>
+                        <fieldset data-aj="lista" class="aj-lista" disabled>
+                            <p class="nota">Conecta el robot AZUL y arranca sumo_master_v2.py: los faders salen solos.</p>
+                        </fieldset>
+                    </details>
+
+                    <details class="t-bloque">
+                        <summary>PROBAR MODOS Y HACKEOS</summary>
+                        <p class="nota">Mueven el robot: sujétalo o ponlo en el aire.</p>
+                        <div class="fila">
+                            <button type="button" class="secundario" data-orden="GOLPE" disabled>Golpe</button>
+                            <button type="button" class="secundario" data-orden="HACK 1" disabled>Niebla</button>
+                            <button type="button" class="secundario" data-orden="HACK 2" disabled>Barro</button>
+                            <button type="button" class="secundario" data-orden="HACK 3" disabled>Mando loco</button>
+                            <button type="button" class="secundario" data-orden="HACK 4" disabled>Arma dormida</button>
+                            <button type="button" class="secundario" data-orden="HACK 5" disabled>Congelado</button>
+                        </div>
+                    </details>
+
+                    <details class="t-bloque">
+                        <summary>CONSOLA</summary>
+                        <pre class="salida" data-consola aria-live="polite"></pre>
+                        <form class="fila" data-form>
+                            <input type="text" data-texto placeholder="Orden: GET, SET NOMBRE valor, VER…" autocomplete="off" disabled />
+                            <button type="submit" disabled>Enviar</button>
+                            <button type="button" class="secundario" data-limpiar>Limpiar</button>
+                        </form>
+                    </details>
+                </section>
+                <section class="col-robot amarillo" data-col="amarillo" aria-label="Taller del robot amarillo">
+                    <h2>AMARILLO · MARTILLO</h2>
+                    <div class="fila">
+                        <button type="button" data-accion="arrancar" disabled>▶ Arrancar programa</button>
+                        <button type="button" data-accion="parar" class="secundario" disabled>■ Parar</button>
+                        <span class="col-conexion" data-campo="conexion">Sin conectar</span>
+                    </div>
+
+                    <details class="t-bloque" open>
+                        <summary>MANDO</summary>
+                        <div class="fila modos">
+                            <button type="button" class="secundario" data-mando="MODO 1" disabled>Manual</button>
+                            <button type="button" class="secundario" data-mando="MODO 2" disabled>Evasión</button>
+                            <button type="button" class="secundario" data-mando="MODO 3" disabled>Radar</button>
+                            <button type="button" class="secundario" data-mando="MODO 4" disabled>Hacker</button>
+                        </div>
+                        <div class="mando">
+                            <div data-m="zona" class="joystick apagado" role="application" aria-label="Joystick del robot amarillo">
+                                <div data-m="palanca" class="palanca"></div>
+                            </div>
+                            <div class="mando-lado">
+                                <dl class="lecturas">
+                                    <div><dt>AVANCE</dt><dd data-m="avance">0 %</dd></div>
+                                    <div><dt>GIRO</dt><dd data-m="giro">0 %</dd></div>
+                                </dl>
+                                <button type="button" class="golpe" data-mando="B1" disabled>GOLPE</button>
+                                <div class="fila">
+                                    <button type="button" class="secundario" data-mando="B4" disabled>Marcha</button>
+                                    <button type="button" class="secundario" data-mando="B3" disabled>Especial</button>
+                                    <button type="button" class="secundario" data-mando="B2" disabled>Modo</button>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="nota">Teclado: flechas mueven, Intro golpea. La primera vez, robot en el aire.</p>
+                    </details>
+
+                    <details class="t-bloque" open>
+                        <summary>AJUSTES</summary>
+                        <p class="nota">Mueve un fader y el robot lo nota al momento. Para que no se pierda al apagarlo, pulsa <b>Guardar en el robot</b>.</p>
+                        <div class="aj-botones">
+                            <button type="button" data-aj="guardar" disabled title="Graba los valores en el robot: los usará aunque lo apagues">💾 Guardar en el robot</button>
+                            <button type="button" data-aj="cargar" class="secundario" disabled title="Deshace lo que has movido y vuelve a lo último guardado">↩ Deshacer cambios</button>
+                            <button type="button" data-aj="leer" class="secundario" disabled title="Vuelve a pedir al robot sus ajustes">⟳ Leer del robot</button>
+                            <button type="button" data-aj="reset" class="secundario" disabled title="Vuelve a los valores escritos en el programa">🏭 Valores de fábrica</button>
+                        </div>
+                        <p data-aj="guardado" class="aj-guardado"></p>
+                        <p data-aj="estado" class="nota" aria-live="polite"></p>
+                        <fieldset data-aj="lista" class="aj-lista" disabled>
+                            <p class="nota">Conecta el robot AMARILLO y arranca sumo_master_v2.py: los faders salen solos.</p>
+                        </fieldset>
+                    </details>
+
+                    <details class="t-bloque">
+                        <summary>PROBAR MODOS Y HACKEOS</summary>
+                        <p class="nota">Mueven el robot: sujétalo o ponlo en el aire.</p>
+                        <div class="fila">
+                            <button type="button" class="secundario" data-orden="GOLPE" disabled>Golpe</button>
+                            <button type="button" class="secundario" data-orden="HACK 1" disabled>Niebla</button>
+                            <button type="button" class="secundario" data-orden="HACK 2" disabled>Barro</button>
+                            <button type="button" class="secundario" data-orden="HACK 3" disabled>Mando loco</button>
+                            <button type="button" class="secundario" data-orden="HACK 4" disabled>Arma dormida</button>
+                            <button type="button" class="secundario" data-orden="HACK 5" disabled>Congelado</button>
+                        </div>
+                    </details>
+
+                    <details class="t-bloque">
+                        <summary>CONSOLA</summary>
+                        <pre class="salida" data-consola aria-live="polite"></pre>
+                        <form class="fila" data-form>
+                            <input type="text" data-texto placeholder="Orden: GET, SET NOMBRE valor, VER…" autocomplete="off" disabled />
+                            <button type="submit" disabled>Enviar</button>
+                            <button type="button" class="secundario" data-limpiar>Limpiar</button>
+                        </form>
+                    </details>
+                </section>
+                </div>
+            </section>
+
+            <section id="vista-dojo" aria-label="Dojo" hidden>
+            <!-- Escenario -->
+            <div class="escenario">
+                <section class="panel azul" data-robot="azul" aria-label="Datos en directo del robot azul">
+                    <h2>AZUL · PODERES</h2>
+                    <div class="poderes">
+                        <div class="aura-v">
+                            <span class="p-etq">AURA</span>
+                            <div class="aura-col" data-campo="aura-barra"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                            <b class="aura-num" data-campo="aura">0</b>
+                        </div>
+                        <div class="poderes-der">
+                            <div class="combo">
+                                <span class="p-etq">COMBO</span>
+                                <b data-campo="combo">x1</b>
+                            </div>
+                            <ul class="reglas">
+                                <li><span>golpe acertado</span><b>+15</b></li>
+                                <li><span>intento de volcar</span><b>+10</b></li>
+                                <li><span>vuelco logrado</span><b>+30</b></li>
+                            </ul>
+                            <p class="listo" data-campo="listo" hidden>¡HACKEO LISTO!<small>pulsa B3</small></p>
+                            <p class="falta" data-campo="falta">faltan 100 para el hackeo</p>
+                            <span class="p-hack" data-campo="combo-hack">sin hackeo</span>
+                        </div>
+                    </div>
+                    <p class="p-etq directo">EN DIRECTO</p>
+                    <div class="vivo">
+                        <div class="v-caja v-radar">
+                            <span class="v-etq">RADAR</span>
+                            <div class="vu" data-campo="vu"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                            <b class="v-num" data-campo="dist">—</b>
+                        </div>
+                        <div class="v-caja v-led"><span class="v-etq">ARMA</span><i class="led led-arma" data-campo="led-arma"></i></div>
+                        <div class="v-caja v-led"><span class="v-etq">MANDO</span><i class="led led-mando" data-campo="led-mando"></i></div>
+                        <div class="v-caja v-vel"><span class="v-etq">VELOCIDAD</span><b class="v-num" data-campo="vel">—</b></div>
+                        <div class="v-caja v-nivel">
+                            <span class="v-etq">POSICIÓN</span>
+                            <div class="nivel" data-campo="nivel">
+                                <svg viewBox="-60 -60 120 120" aria-hidden="true">
+                                    <circle class="anillo" r="14" /><circle class="anillo" r="28" /><circle class="anillo limite" r="42" />
+                                    <line class="cruz" x1="-50" y1="0" x2="50" y2="0" /><line class="cruz" x1="0" y1="-50" x2="0" y2="50" />
+                                    <g class="bot">
+                                        <rect x="-13" y="-17" width="26" height="34" rx="4" />
+                                        <rect class="rueda" x="-17" y="-12" width="4" height="12" rx="1" /><rect class="rueda" x="13" y="-12" width="4" height="12" rx="1" />
+                                        <path class="morro" d="M -9 -17 L 0 -26 L 9 -17 Z" />
+                                    </g>
+                                    <text class="flecha" data-dir="adelante" x="0" y="-51">▲</text>
+                                    <text class="flecha" data-dir="atras" x="0" y="57">▼</text>
+                                    <text class="flecha" data-dir="izquierda" x="-55" y="3">◀</text>
+                                    <text class="flecha" data-dir="derecha" x="55" y="3">▶</text>
+                                    <circle class="bola" r="7" />
+                                </svg>
+                            </div>
+                            <b class="v-num" data-campo="caido">—</b>
+                        </div>
+                        <div class="v-caja v-hack">
+                            <span class="v-etq">HACKEO</span>
+                            <div class="hack-anim" data-campo="hack-anim"><span data-campo="hack">—</span></div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-arrancar secundario" hidden>Arrancar programa</button>
+                </section>
+
+                <div class="radar-caja">
+                    <div id="cartel" class="cartel" hidden></div>
+                    <svg id="radar" role="img" aria-label="Radar cenital del tatami con los dos robots" viewBox="110 0 500 420"></svg>
+                    <ul id="sucesos" class="sucesos" aria-live="polite"></ul>
+                </div>
+
+                <section class="panel amarillo" data-robot="amarillo" aria-label="Datos en directo del robot amarillo">
+                    <h2>AMARILLO · PODERES</h2>
+                    <div class="poderes">
+                        <div class="aura-v">
+                            <span class="p-etq">AURA</span>
+                            <div class="aura-col" data-campo="aura-barra"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                            <b class="aura-num" data-campo="aura">0</b>
+                        </div>
+                        <div class="poderes-der">
+                            <div class="combo">
+                                <span class="p-etq">COMBO</span>
+                                <b data-campo="combo">x1</b>
+                            </div>
+                            <ul class="reglas">
+                                <li><span>golpe acertado</span><b>+15</b></li>
+                                <li><span>intento de volcar</span><b>+10</b></li>
+                                <li><span>vuelco logrado</span><b>+30</b></li>
+                            </ul>
+                            <p class="listo" data-campo="listo" hidden>¡HACKEO LISTO!<small>pulsa B3</small></p>
+                            <p class="falta" data-campo="falta">faltan 100 para el hackeo</p>
+                            <span class="p-hack" data-campo="combo-hack">sin hackeo</span>
+                        </div>
+                    </div>
+                    <p class="p-etq directo">EN DIRECTO</p>
+                    <div class="vivo">
+                        <div class="v-caja v-radar">
+                            <span class="v-etq">RADAR</span>
+                            <div class="vu" data-campo="vu"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                            <b class="v-num" data-campo="dist">—</b>
+                        </div>
+                        <div class="v-caja v-led"><span class="v-etq">ARMA</span><i class="led led-arma" data-campo="led-arma"></i></div>
+                        <div class="v-caja v-led"><span class="v-etq">MANDO</span><i class="led led-mando" data-campo="led-mando"></i></div>
+                        <div class="v-caja v-vel"><span class="v-etq">VELOCIDAD</span><b class="v-num" data-campo="vel">—</b></div>
+                        <div class="v-caja v-nivel">
+                            <span class="v-etq">POSICIÓN</span>
+                            <div class="nivel" data-campo="nivel">
+                                <svg viewBox="-60 -60 120 120" aria-hidden="true">
+                                    <circle class="anillo" r="14" /><circle class="anillo" r="28" /><circle class="anillo limite" r="42" />
+                                    <line class="cruz" x1="-50" y1="0" x2="50" y2="0" /><line class="cruz" x1="0" y1="-50" x2="0" y2="50" />
+                                    <g class="bot">
+                                        <rect x="-13" y="-17" width="26" height="34" rx="4" />
+                                        <rect class="rueda" x="-17" y="-12" width="4" height="12" rx="1" /><rect class="rueda" x="13" y="-12" width="4" height="12" rx="1" />
+                                        <path class="morro" d="M -9 -17 L 0 -26 L 9 -17 Z" />
+                                    </g>
+                                    <text class="flecha" data-dir="adelante" x="0" y="-51">▲</text>
+                                    <text class="flecha" data-dir="atras" x="0" y="57">▼</text>
+                                    <text class="flecha" data-dir="izquierda" x="-55" y="3">◀</text>
+                                    <text class="flecha" data-dir="derecha" x="55" y="3">▶</text>
+                                    <circle class="bola" r="7" />
+                                </svg>
+                            </div>
+                            <b class="v-num" data-campo="caido">—</b>
+                        </div>
+                        <div class="v-caja v-hack">
+                            <span class="v-etq">HACKEO</span>
+                            <div class="hack-anim" data-campo="hack-anim"><span data-campo="hack">—</span></div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-arrancar secundario" hidden>Arrancar programa</button>
+                </section>
+            </div>
+
+            <!-- Scripts -->
+            <!-- Árbitro -->
+            <footer class="arbitro">
+                <div class="arb-principal">
+                    <button type="button" id="punto-azul" class="punto azul" title="Atajo: tecla A">
+                        <span class="p-nombre">AZUL</span>
+                        <span class="p-mas">+1</span>
+                        <span class="p-marca">lleva <b id="arb-azul">0</b></span>
+                    </button>
+                    <div class="arb-centro">
+                        <span class="arb-estado" id="arb-estado">PREPARADOS</span>
+                        <button type="button" id="hajime" class="principal gigante" title="Atajo: barra espaciadora">¡HAJIME!</button>
+                        <button type="button" id="pausa" disabled>Pausa</button>
+                    </div>
+                    <button type="button" id="punto-amarillo" class="punto amarillo" title="Atajo: tecla L">
+                        <span class="p-nombre">AMARILLO</span>
+                        <span class="p-mas">+1</span>
+                        <span class="p-marca">lleva <b id="arb-amarillo">0</b></span>
+                    </button>
+                </div>
+                <div class="arb-extra">
+                    <span class="etq">ÁRBITRO</span>
+                    <button type="button" id="deshacer" disabled>↩ Deshacer último punto</button>
+                    <button type="button" id="reiniciar">Reiniciar combate</button>
+                    <label class="duracion">Combate
+                        <select id="tipo">
+                            <option value="1">A 1 punto · muerte súbita</option>
+                            <option value="3" selected>A 3 puntos</option>
+                            <option value="5">A 5 puntos</option>
+                            <option value="tiempo">Por tiempo · más puntos al acabar</option>
+                            <option value="supervivencia">Supervivencia · hasta salir del dojo</option>
+                        </select>
+                    </label>
+                    <label class="duracion" id="etq-duracion">Duración
+                        <select id="duracion">
+                            <option value="60">1 min</option>
+                            <option value="120" selected>2 min</option>
+                            <option value="180">3 min</option>
+                        </select>
+                    </label>
+                    <button type="button" id="sacado-azul" class="sacado azul" hidden>Azul sacado del dojo</button>
+                    <button type="button" id="sacado-amarillo" class="sacado amarillo" hidden>Amarillo sacado del dojo</button>
+                    <span class="hueco"></span>
+                    <label class="duracion"><input type="checkbox" id="snd-musica" checked /> Música</label>
+                    <label class="duracion"><input type="checkbox" id="snd-efectos" checked /> Efectos</label>
+                </div>
+                <p class="etq atajos">Atajos: A = punto azul · L = punto amarillo · Espacio = Hajime/Pausa · Z = deshacer</p>
+            </footer>
+            <details class="registro">
+                <summary>Registro de los robots</summary>
+                <div class="fila">
+                    <button type="button" id="copiar" class="secundario">Copiar registro</button>
+                    <button type="button" id="limpiar" class="secundario">Limpiar</button>
+                </div>
+                <pre id="registro"></pre>
+            </details>
+            </section>
+
+            <dialog id="editor-script" class="editor">
+                <h2>Editar <span id="editor-nombre"></span></h2>
+                <textarea id="editor-texto" spellcheck="false" rows="22"></textarea>
+                <div class="fila">
+                    <button type="button" id="editor-guardar" class="principal">Guardar cambios</button>
+                    <button type="button" id="editor-cancelar" class="secundario">Cancelar</button>
+                </div>
+            </dialog>
+        </main>
+        <script type="module" src="./combate/combate.js"></script>
     </body>
 </html>

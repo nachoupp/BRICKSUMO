@@ -1,4 +1,5 @@
-// Construye la web de Vercel: la entrada (lleva al Taller), el Taller, el Dojo y la página de estado del proyecto.
+// Construye la web de Vercel: la app (Taller y Dojo en una sola página), la página de estado del proyecto
+// y las direcciones antiguas /banco/ y /combate/, que redirigen a la app.
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 
@@ -11,7 +12,7 @@ export default defineConfig({
         emptyOutDir: true,
         rollupOptions: {
             input: {
-                inicio: resolve(raiz, 'index.html'),
+                app: resolve(raiz, 'index.html'),
                 estado: resolve(raiz, 'estado/index.html'),
                 banco: resolve(raiz, 'banco/index.html'),
                 combate: resolve(raiz, 'combate/index.html'),

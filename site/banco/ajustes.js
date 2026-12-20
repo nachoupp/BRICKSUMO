@@ -2,7 +2,7 @@
 // Los controles (faders, interruptores, selectores) se generan con la orden DESC del
 // programa, así que los límites son siempre los del propio programa (RANGOS) y un
 // ajuste nuevo aparece solo. Mover un control manda SET al robot; no guarda nada
-// en el navegador.
+// en el navegador. Hay uno por robot: cada columna del Taller tiene el suyo.
 
 // Grupos de la pantalla: gana el primero que encaje con el nombre.
 const GRUPOS = [
@@ -46,12 +46,14 @@ function etiquetasDeOpciones(a) {
     return mapa;
 }
 
-export function crearAjustes({ enviar, sistema }) {
-    const $ = (id) => document.getElementById(id);
-    const lista = $('aj-lista');
-    const estado = $('aj-estado');
-    const checkTel = $('aj-tel');
-    const datos = $('aj-datos');
+/**
+ * @param raiz   elemento que contiene los controles de este robot (data-aj="lista", "estado", "leer"…)
+ * @param robot  'azul' o 'amarillo': en Armas solo se enseña el arma de este robot y las comunes
+ */
+export function crearAjustes({ raiz, robot, enviar, sistema }) {
+    const $ = (nombre) => raiz.querySelector(`[data-aj="${nombre}"]`);
+    const lista = $('lista');
+    const estado = $('estado');
     const vacio = lista.innerHTML;
 
     let ajustes = [];
@@ -69,7 +71,18 @@ export function crearAjustes({ enviar, sistema }) {
     const reciente = () => performance.now() - ultimoAuto < VENTANA_AUTO;
 
     function pintarEstado() {
-        estado.textContent = mensaje + (sinGuardar ? ' · Cambios sin guardar en el hub' : '');
+        estado.textContent = mensaje;
+        const marca = $('guardado');
+        if (ajustes.length === 0) {
+            marca.textContent = '';
+            marca.className = 'aj-guardado';
+        } else if (sinGuardar) {
+            marca.textContent = '● Cambios sin guardar: se pierden al apagar el robot';
+            marca.className = 'aj-guardado pendiente';
+        } else {
+            marca.textContent = '✓ Todo guardado en el robot';
+            marca.className = 'aj-guardado ok';
+        }
     }
 
     function orden(texto) {
@@ -103,7 +116,7 @@ export function crearAjustes({ enviar, sistema }) {
         cab.append(crear('strong', '', a.nombre), crear('span', 'aj-texto', a.texto));
         if (a.reinicio) {
             const marca = crear('span', 'aj-reinicio', 'al reiniciar');
-            marca.title = 'Se aplica al volver a ejecutar el programa: pulsa «Guardar en el hub» y reinícialo.';
+            marca.title = 'Se aplica al volver a ejecutar el programa: pulsa «Guardar en el robot» y reinícialo.';
             cab.append(marca);
         }
         const ctrl = crear('div', 'aj-ctrl');
@@ -172,6 +185,14 @@ export function crearAjustes({ enviar, sistema }) {
             if (!grupos.has(titulo)) grupos.set(titulo, []);
             grupos.get(titulo).push(a);
         }
+        if (robot) {
+            const armas = grupos.get('Armas');
+            if (armas) {
+                const propios = armas.filter((a) => robotDelArma(a.nombre) !== (robot === 'azul' ? 'amarillo' : 'azul'));
+                if (propios.length) grupos.set('Armas', propios);
+                else grupos.delete('Armas');
+            }
+        }
         lista.replaceChildren(
             ...[...grupos].map(([titulo, items]) => {
                 const det = crear('details');
@@ -186,7 +207,7 @@ export function crearAjustes({ enviar, sistema }) {
                         ['amarillo', 'AMARILLO · MARTILLO'],
                         ['azul', 'AZUL · ELEVADOR Y PALA'],
                         [null, 'Comunes'],
-                    ];
+                    ].filter(([dueno]) => !robot || dueno === null || dueno === robot);
                     for (const [dueno, rotulo] of bloques) {
                         const propios = items.filter((a) => robotDelArma(a.nombre) === dueno);
                         if (propios.length === 0) continue;
@@ -204,7 +225,7 @@ export function crearAjustes({ enviar, sistema }) {
     // ---------- Leer los ajustes del hub ----------
     function leer() {
         recibiendo = [];
-        mensaje = 'Leyendo ajustes del hub…';
+        mensaje = 'Leyendo ajustes del robot…';
         pintarEstado();
         window.clearTimeout(temporizadorDesc);
         temporizadorDesc = window.setTimeout(() => {
@@ -222,27 +243,12 @@ export function crearAjustes({ enviar, sistema }) {
         recibiendo = null;
         pendientes.clear();
         pintar();
-        mensaje = `${ajustes.length} ajustes leídos del hub.`;
+        mensaje = `${ajustes.length} ajustes leídos del robot.`;
         pintarEstado();
-    }
-
-    // ---------- Datos en vivo ----------
-    function telemetria(linea) {
-        const chips = [...linea.matchAll(/(\w+)=(\S+)/g)].map(([, k, v]) => {
-            const chip = crear('span', 'aj-chip');
-            chip.append(crear('small', '', k), ` ${v}`);
-            return chip;
-        });
-        datos.replaceChildren(...chips);
-        checkTel.checked = true;
     }
 
     /** Devuelve true si la línea de la consola era de los ajustes y no hay que enseñarla. */
     function alLinea(linea) {
-        if (linea.startsWith('T ')) {
-            telemetria(linea);
-            return true;
-        }
         let m;
         if (recibiendo !== null) {
             if ((m = LINEA_DESC.exec(linea))) {
@@ -266,7 +272,7 @@ export function crearAjustes({ enviar, sistema }) {
         if (/^> (SET |SAVE|LOAD|RESET|TEL |DESC)/i.test(linea)) return true;
         if ((m = RESPUESTA_SET.exec(linea))) {
             if (m[3]?.includes('reiniciar')) {
-                sistema(`${m[1]} se aplica al reiniciar: pulsa «Guardar en el hub» y vuelve a ejecutar el programa.`);
+                sistema(`${m[1]} se aplica al reiniciar: pulsa «Guardar en el robot» y vuelve a ejecutar el programa.`);
             }
             return true;
         }
@@ -274,47 +280,44 @@ export function crearAjustes({ enviar, sistema }) {
         if (linea.startsWith('OK guardado')) {
             sinGuardar = false;
             pintarEstado();
-            sistema('Ajustes guardados en el hub.');
+            sistema('Ajustes guardados en el robot: los usará aunque lo apagues.');
             return true;
         }
         if (linea.startsWith('OK cargado')) {
             sinGuardar = false;
             pintarEstado();
-            sistema('Ajustes guardados cargados.');
+            sistema('Cambios deshechos: vuelve lo último guardado.');
             return true;
         }
         if (linea.startsWith('OK valores del programa')) {
-            sistema('Vueltos los valores del programa (sin guardar).');
+            sistema('Valores de fábrica puestos. Pulsa «Guardar en el robot» si quieres quedártelos.');
             return true;
         }
         return false;
     }
 
     // ---------- Botones ----------
-    $('aj-leer').addEventListener('click', leer);
-    $('aj-guardar').addEventListener('click', () => void orden('SAVE'));
-    $('aj-cargar').addEventListener('click', () => {
+    $('leer').addEventListener('click', leer);
+    $('guardar').addEventListener('click', () => void orden('SAVE'));
+    $('cargar').addEventListener('click', () => {
         void orden('LOAD');
         leer();
     });
-    $('aj-reset').addEventListener('click', () => {
+    $('reset').addEventListener('click', () => {
+        if (!window.confirm('¿Volver a los valores de fábrica del programa? Lo que tengas sin guardar se pierde.')) return;
         void orden('RESET');
         sinGuardar = true;
         leer();
     });
-    for (const boton of document.querySelectorAll('[data-orden]')) {
+    for (const boton of raiz.querySelectorAll('[data-orden]')) {
         boton.addEventListener('click', () => void enviar(boton.dataset.orden));
     }
-    checkTel.addEventListener('change', () => {
-        void orden(checkTel.checked ? 'TEL ON' : 'TEL OFF');
-        if (!checkTel.checked) datos.replaceChildren();
-    });
 
     return {
         alLinea,
         /** Activa o desactiva todo lo que solo tiene sentido con un hub conectado. */
         habilitar(conectado) {
-            for (const el of document.querySelectorAll('[data-aj]')) el.disabled = !conectado;
+            for (const el of raiz.querySelectorAll('button[data-aj], button[data-orden]')) el.disabled = !conectado;
             lista.disabled = !conectado;
         },
         /** El programa del hub acaba de arrancar: pide los ajustes. */
@@ -322,14 +325,10 @@ export function crearAjustes({ enviar, sistema }) {
             programaCorriendo = true;
             window.setTimeout(leer, 1500);
         },
-        /** Se abre la pestaña Ajustes: si el programa corre y aún no hay lista, la pide. */
-        alMostrar() {
-            if (programaCorriendo && ajustes.length === 0 && recibiendo === null) leer();
-        },
         programaParado() {
             programaCorriendo = false;
             if (ajustes.length > 0) {
-                mensaje = 'Programa parado: cuando vuelva a estar en marcha pulsa «Leer ajustes del hub».';
+                mensaje = 'Programa parado: cuando vuelva a estar en marcha pulsa «Leer del robot».';
                 pintarEstado();
             }
         },
@@ -345,8 +344,6 @@ export function crearAjustes({ enviar, sistema }) {
             mensaje = '';
             pintarEstado();
             lista.innerHTML = vacio;
-            datos.replaceChildren();
-            checkTel.checked = false;
         },
     };
 }

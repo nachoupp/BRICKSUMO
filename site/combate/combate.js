@@ -1,6 +1,7 @@
-// Modo combate de BRICKSUMO (capa 1).
-// Conecta dos hubs Pybricks a la vez por Web Bluetooth, activa su telemetría (TEL ON)
-// y muestra en vivo lo que envían. El árbitro lleva el reloj y los puntos a mano.
+// App BRICKSUMO: una sola página con dos vistas, TALLER y DOJO.
+// Conecta dos hubs Pybricks a la vez por Web Bluetooth. Al cambiar de vista no se recarga la
+// página, así que las conexiones siguen vivas. El Taller tiene una columna por robot (mando,
+// ajustes, pruebas y consola); el Dojo enseña la telemetría (TEL ON) y lleva el árbitro.
 // No guarda nada en el navegador.
 
 import {
@@ -12,6 +13,8 @@ import { HubSession } from '../../src/session/hub-session.ts';
 import { PROGRAMAS_REPO } from '../programas.js';
 import * as sonido from './sonido.js';
 import { fijarAjuste, subirPrograma } from '../subida.js';
+import { crearAjustes } from '../banco/ajustes.js';
+import { crearMando } from '../banco/mando.js';
 
 const $ = (id) => document.getElementById(id);
 const SVG = 'http://www.w3.org/2000/svg';
@@ -50,12 +53,20 @@ function nuevoRobot(id) {
         enviar: document.querySelector(`.enviar-robot[data-robot="${id}"]`),
         placa: document.querySelector(`.placa[data-robot="${id}"]`),
         panel: document.querySelector(`.panel[data-robot="${id}"]`),
+        col: document.querySelector(`.col-robot[data-col="${id}"]`),
+        cola: Promise.resolve(), // órdenes por stdin de una en una (joystick, faders, consola…)
+        ajustes: null,
+        mando: null,
     };
 }
 const robots = { azul: nuevoRobot('azul'), amarillo: nuevoRobot('amarillo') };
 
 function campo(robot, nombre) {
-    return [...robot.placa.querySelectorAll(`[data-campo="${nombre}"]`), ...robot.panel.querySelectorAll(`[data-campo="${nombre}"]`)];
+    return [
+        ...robot.placa.querySelectorAll(`[data-campo="${nombre}"]`),
+        ...robot.panel.querySelectorAll(`[data-campo="${nombre}"]`),
+        ...(robot.col?.querySelectorAll(`[data-campo="${nombre}"]`) ?? []),
+    ];
 }
 
 function poner(robot, nombre, texto, alerta = false) {
@@ -183,6 +194,8 @@ function alLinea(robot, linea) {
         telemetria(robot, linea);
         return;
     }
+    if (robot.ajustes?.alLinea(linea)) return; // respuestas de los faders: no se enseñan
+    consola(robot, linea);
     registrar(robot, linea);
     let m;
     if ((m = linea.match(/^OK ver (\S+) tipo=(\d)/))) {
@@ -407,6 +420,8 @@ function alEvento(robot, evento) {
         if (enMarcha !== robot.enMarcha) {
             robot.enMarcha = enMarcha;
             robot.telActivada = false;
+            if (enMarcha) robot.ajustes?.programaEnMarcha();
+            else robot.ajustes?.programaParado();
             actualizarRobot(robot);
             if (enMarcha) {
                 // Damos tiempo a que el programa arranque antes de pedir la telemetría.
@@ -416,13 +431,20 @@ function alEvento(robot, evento) {
     }
 }
 
-async function mandar(robot, texto) {
+async function escribirOrden(robot, texto) {
     if (!robot.session) return;
     const datos = encoder.encode(`${texto}\n`);
     const maximo = Math.max(1, (robot.session.info.capabilities?.maxWriteSize ?? 20) - 1);
     for (let i = 0; i < datos.length; i += maximo) {
         await robot.session.writeStdin(datos.subarray(i, i + maximo));
     }
+}
+
+// Todas las órdenes de un robot salen por su cola, para que no se crucen dos envíos Bluetooth.
+function mandar(robot, texto) {
+    const paso = robot.cola.then(() => escribirOrden(robot, texto));
+    robot.cola = paso.catch((e) => registrar(robot, `No se pudo enviar «${texto}»: ${e instanceof Error ? e.message : e}`));
+    return paso;
 }
 
 async function activarTelemetria(robot) {
@@ -458,6 +480,13 @@ function actualizarRobot(robot) {
         e.classList.toggle('ok', conectado && robot.enMarcha);
     }
     sprites[robot.id]?.classList.toggle('desconectado', !conectado);
+    if (robot.col) {
+        robot.col.querySelector('[data-accion="arrancar"]').disabled = !conectado || robot.enMarcha;
+        robot.col.querySelector('[data-accion="parar"]').disabled = !conectado || !robot.enMarcha;
+        for (const el of robot.col.querySelectorAll('[data-form] input, [data-form] button[type="submit"]')) el.disabled = !conectado;
+        robot.ajustes?.habilitar(conectado);
+        robot.mando?.habilitar(conectado);
+    }
 }
 
 async function conectar(robot, mismoHub = false) {
@@ -497,6 +526,7 @@ async function desconectar(robot) {
     const s = robot.session;
     robot.session = null;
     robot.enMarcha = false;
+    robot.ajustes?.alDesconectar();
     try {
         await s?.disconnect();
     } catch (e) {
@@ -510,7 +540,9 @@ function alDesconectar(robot) {
     robot.session = null;
     robot.enMarcha = false;
     robot.volcadoDesde = null;
+    robot.ajustes?.alDesconectar();
     registrar(robot, 'Se ha desconectado.');
+    consola(robot, '· Se ha desconectado.', 'sis');
     suceso(robot.id, 'se ha desconectado');
     actualizarRobot(robot);
 }
@@ -836,6 +868,83 @@ setInterval(() => {
     }
 }, 500);
 
+// ---------- Taller: consola, ajustes y mando de cada robot ----------
+function consola(robot, texto, clase = '') {
+    const pre = robot.col?.querySelector('[data-consola]');
+    if (!pre) return;
+    const linea = document.createElement('span');
+    linea.className = clase;
+    linea.textContent = `${texto}\n`;
+    pre.append(linea);
+    while (pre.childNodes.length > 400) pre.firstChild.remove();
+    pre.scrollTop = pre.scrollHeight;
+}
+
+const TECLAS = {
+    azul: { mover: { arriba: 'w', abajo: 's', izq: 'a', der: 'd' }, botones: { ' ': 'B1', g: 'B4', e: 'B3', m: 'B2' } },
+    amarillo: { mover: { arriba: 'arrowup', abajo: 'arrowdown', izq: 'arrowleft', der: 'arrowright' }, botones: { enter: 'B1' } },
+};
+
+function iniciarTaller() {
+    for (const robot of Object.values(robots)) {
+        const col = robot.col;
+        if (!col) continue;
+        const sistema = (t) => consola(robot, `· ${t}`, 'sis');
+        robot.ajustes = crearAjustes({ raiz: col, robot: robot.id, enviar: (t) => mandar(robot, t), sistema });
+        robot.mando = crearMando({ raiz: col, enviar: (t) => mandar(robot, t), teclas: TECLAS[robot.id], activo: () => vista === 'taller' });
+        col.querySelector('[data-accion="arrancar"]').addEventListener('click', () => void arrancar(robot));
+        col.querySelector('[data-accion="parar"]').addEventListener('click', async () => {
+            try {
+                await robot.session?.stopProgram();
+                consola(robot, '· Programa parado.', 'sis');
+            } catch (e) {
+                consola(robot, `✗ ${e instanceof Error ? e.message : e}`, 'sis');
+            }
+        });
+        const form = col.querySelector('[data-form]');
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const caja = form.querySelector('[data-texto]');
+            const texto = caja.value.trim();
+            if (!texto || !robot.session) return;
+            caja.value = '';
+            if (!robot.enMarcha) consola(robot, '· El programa no está en marcha: nadie responde. Pulsa «Arrancar programa».', 'sis');
+            void mandar(robot, texto);
+        });
+        form.querySelector('[data-limpiar]').addEventListener('click', () => {
+            col.querySelector('[data-consola]').textContent = '';
+        });
+        actualizarRobot(robot);
+    }
+    const rueda = $('rueda');
+    const config = $('config');
+    rueda?.addEventListener('click', () => {
+        $('config-navegador').textContent = 'bluetooth' in navigator ? 'Chrome/Edge · Web Bluetooth disponible' : 'Sin Web Bluetooth: usa Chrome o Edge';
+        config.showModal();
+    });
+    $('config-cerrar')?.addEventListener('click', () => config.close());
+}
+
+// ---------- Vistas: TALLER y DOJO en la misma página (las conexiones no se cortan) ----------
+let vista = 'taller';
+function mostrarVista() {
+    vista = location.hash === '#dojo' ? 'dojo' : 'taller';
+    $('vista-taller').hidden = vista !== 'taller';
+    $('vista-dojo').hidden = vista !== 'dojo';
+    document.querySelector('.app').classList.toggle('en-taller', vista === 'taller');
+    for (const a of document.querySelectorAll('.pantalla')) {
+        const activa = a.dataset.vista === vista;
+        a.classList.toggle('activa', activa);
+        if (activa) a.setAttribute('aria-current', 'page');
+        else a.removeAttribute('aria-current');
+    }
+}
+window.addEventListener('hashchange', mostrarVista);
+// Recargar o cerrar la página corta el Bluetooth: se avisa si hay algún robot conectado.
+window.addEventListener('beforeunload', (e) => {
+    if (Object.values(robots).some((r) => r.session !== null)) e.preventDefault();
+});
+
 // ---------- Arranque ----------
 dibujarRadar();
 dibujarOrbes();
@@ -857,10 +966,12 @@ $('punto-azul').addEventListener('click', () => punto('azul'));
 $('punto-amarillo').addEventListener('click', () => punto('amarillo'));
 $('deshacer').addEventListener('click', deshacer);
 document.addEventListener('keyup', (e) => {
+    if (vista !== 'dojo') return;
     if (e.key === ' ' && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement)) e.preventDefault();
 });
 // Atajos de teclado del árbitro (no actúan al escribir en un campo)
 document.addEventListener('keydown', (e) => {
+    if (vista !== 'dojo') return; // en el Taller el teclado mueve los robots
     const t = e.target;
     if (t instanceof HTMLElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName)) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -924,3 +1035,5 @@ if (!('bluetooth' in navigator)) {
     $('aviso-navegador').hidden = false;
 }
 iniciarScripts();
+iniciarTaller();
+mostrarVista();
