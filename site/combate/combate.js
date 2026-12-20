@@ -245,9 +245,11 @@ function telemetria(robot, linea) {
     const incl = Math.round(Math.hypot(adelante, derecha));
     for (const nivel of campo(robot, 'nivel')) {
         nivel.classList.toggle('caido', caido);
-        const lim = (g) => Math.max(-35, Math.min(35, g)) * 1.4; // 1,4 unidades por grado: anillos a 10°, 20° y 30°
+        // 1,4 unidades por grado (anillos a 10°, 20° y 30°). Se limita la distancia al centro, no cada eje,
+        // para que la bola no se salga del círculo en diagonal: como mucho se queda pegada al anillo de 30°.
+        const escala = incl > 31 ? 31 / incl : 1;
         const bola = nivel.querySelector('.bola');
-        bola.setAttribute('transform', `translate(${lim(derecha)} ${lim(-adelante)})`);
+        bola.setAttribute('transform', `translate(${derecha * escala * 1.4} ${-adelante * escala * 1.4})`);
         bola.classList.toggle('media', incl >= 15 && incl < 30);
         bola.classList.toggle('alta', incl >= 30);
         const dirs = { adelante: adelante >= 5, atras: adelante <= -5, derecha: derecha >= 5, izquierda: derecha <= -5 };
