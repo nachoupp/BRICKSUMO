@@ -13,6 +13,7 @@
         />
         <link rel="stylesheet" href="./combate/combate.css" />
         <link rel="stylesheet" href="./taller.css" />
+        <link rel="stylesheet" href="./asistente/asistente.css" />
     </head>
     <body>
         <main class="dojo app">
@@ -91,6 +92,8 @@
                     <button type="button" id="renombrar-script" class="secundario">✏️ Renombrar</button>
                     <button type="button" id="duplicar-script" class="secundario">Duplicar</button>
                     <button type="button" id="borrar-script" class="secundario">Quitar</button>
+                    <button type="button" id="asistente-editar" class="secundario" hidden title="Este programa se hizo con el asistente: ábrelo para cambiarlo">🪄 Editar con el asistente</button>
+                    <button type="button" id="asistente-nuevo">＋ Nuevo robot</button>
                 </div>
                 <p class="nota">Elige un programa, edítalo si quieres y envíalo a cada robot. La lista vive solo en esta página: pulsa «Guardar en el ordenador» para conservar tus cambios (el robot guarda el programa compilado, no el texto).</p>
                 <div class="enviar-robot azul" data-robot="azul">
@@ -116,6 +119,8 @@
                     <span class="progreso" aria-live="polite"></span>
                 </div>
             </details>
+
+                <section id="asistente" class="asistente" aria-label="Asistente Nuevo robot" hidden></section>
 
                 <div class="taller-cols">
                 <section class="col-robot azul" data-col="azul" aria-label="Taller del robot azul">
@@ -181,6 +186,27 @@
                             <button type="button" class="secundario" data-orden="HACK 4" disabled>Arma dormida</button>
                             <button type="button" class="secundario" data-orden="HACK 5" disabled>Congelado</button>
                         </div>
+                    </details>
+
+                    <details class="t-bloque">
+                        <summary>BAILES</summary>
+                        <p class="nota">Graba un baile moviendo el robot con la mano: ruedas y armas. En el Dojo, el baile de inicio sale antes de la cuenta atrás y el de victoria cuando gana. Cada baile dura unos 4-5 s y se guarda en el robot. Sin baile grabado, el de serie: saludo y vuelta de 360° al empezar, tembleque al ganar.</p>
+                        <p class="col-bailes" data-campo="bailes">Bailes: conecta el robot para verlos.</p>
+                        <div class="fila">
+                            <button type="button" data-orden="GRABAR 1" disabled>⏺ Grabar inicio</button>
+                            <button type="button" data-orden="GRABAR 2" disabled>⏺ Grabar victoria</button>
+                            <button type="button" class="secundario" data-orden="FIN" disabled>⏹ Terminar grabación</button>
+                        </div>
+                        <div class="fila">
+                            <button type="button" class="secundario" data-orden="BAILE 1" disabled>▶ Inicio</button>
+                            <button type="button" class="secundario" data-orden="BAILE 2" disabled>▶ Victoria</button>
+                            <button type="button" class="secundario" data-orden="BAILE 0" disabled>■ Parar baile</button>
+                        </div>
+                        <div class="fila">
+                            <button type="button" class="secundario" data-orden="BORRAR 1" disabled>↺ Inicio de serie</button>
+                            <button type="button" class="secundario" data-orden="BORRAR 2" disabled>↺ Victoria de serie</button>
+                        </div>
+                        <p class="nota">Al pulsar Grabar, el hub cuenta 3, 2, 1 y pita: mueve el robot. Termina con «Terminar grabación» o con el botón Bluetooth del hub. También se graba desde el modo ingeniero (I = inicio, G = ganador).</p>
                     </details>
 
                     <details class="t-bloque">
@@ -256,6 +282,27 @@
                             <button type="button" class="secundario" data-orden="HACK 4" disabled>Arma dormida</button>
                             <button type="button" class="secundario" data-orden="HACK 5" disabled>Congelado</button>
                         </div>
+                    </details>
+
+                    <details class="t-bloque">
+                        <summary>BAILES</summary>
+                        <p class="nota">Graba un baile moviendo el robot con la mano: ruedas y armas. En el Dojo, el baile de inicio sale antes de la cuenta atrás y el de victoria cuando gana. Cada baile dura unos 4-5 s y se guarda en el robot. Sin baile grabado, el de serie: saludo y vuelta de 360° al empezar, tembleque al ganar.</p>
+                        <p class="col-bailes" data-campo="bailes">Bailes: conecta el robot para verlos.</p>
+                        <div class="fila">
+                            <button type="button" data-orden="GRABAR 1" disabled>⏺ Grabar inicio</button>
+                            <button type="button" data-orden="GRABAR 2" disabled>⏺ Grabar victoria</button>
+                            <button type="button" class="secundario" data-orden="FIN" disabled>⏹ Terminar grabación</button>
+                        </div>
+                        <div class="fila">
+                            <button type="button" class="secundario" data-orden="BAILE 1" disabled>▶ Inicio</button>
+                            <button type="button" class="secundario" data-orden="BAILE 2" disabled>▶ Victoria</button>
+                            <button type="button" class="secundario" data-orden="BAILE 0" disabled>■ Parar baile</button>
+                        </div>
+                        <div class="fila">
+                            <button type="button" class="secundario" data-orden="BORRAR 1" disabled>↺ Inicio de serie</button>
+                            <button type="button" class="secundario" data-orden="BORRAR 2" disabled>↺ Victoria de serie</button>
+                        </div>
+                        <p class="nota">Al pulsar Grabar, el hub cuenta 3, 2, 1 y pita: mueve el robot. Termina con «Terminar grabación» o con el botón Bluetooth del hub. También se graba desde el modo ingeniero (I = inicio, G = ganador).</p>
                     </details>
 
                     <details class="t-bloque">
