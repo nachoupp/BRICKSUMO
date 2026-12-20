@@ -15,6 +15,7 @@ import * as sonido from './sonido.js';
 import { fijarAjuste, subirPrograma } from '../subida.js';
 import { crearAjustes } from '../banco/ajustes.js';
 import { crearMando } from '../banco/mando.js';
+import { crearAsistente, estadoDesdePy } from '../asistente/asistente.js';
 
 const $ = (id) => document.getElementById(id);
 const SVG = 'http://www.w3.org/2000/svg';
@@ -195,13 +196,14 @@ function alLinea(robot, linea) {
         telemetria(robot, linea);
         return;
     }
+    if (asistente?.alLinea(robot, linea)) return; // explorador del asistente: lecturas en directo
     if (robot.ajustes?.alLinea(linea)) return; // respuestas de los faders: no se enseñan
     consola(robot, linea);
     registrar(robot, linea);
     let m;
-    if ((m = linea.match(/^OK ver (\S+) tipo=(\d)/))) {
+    if ((m = linea.match(/^OK ver (\S+) tipo=(\d)(?: nombre=(\S+))?/))) {
         const tipo = m[2] === '1' ? 'martillo' : m[2] === '2' ? 'elevador y pala' : `tipo ${m[2]}`;
-        ponerLleva(robot, `${m[1]} · ${tipo}`);
+        ponerLleva(robot, m[1] === 'libre' ? `robot libre · ${(m[3] ?? '').replace(/_/g, ' ')}` : `${m[1]} · ${tipo}`);
     } else if ((m = linea.match(/^OK hackeado: ([a-z ]+?) \d+ ms/))) {
         suceso(robot.id, `recibe hackeo: ${m[1]}`);
         cartel(m[1].toUpperCase(), `hackeo a ${NOMBRE[robot.id]}`);
@@ -573,6 +575,8 @@ function pintarBiblioteca(elegir = selScript.value) {
         $(id).disabled = biblioteca.length === 0;
     }
     for (const robot of Object.values(robots)) actualizarRobot(robot);
+    const elegido = scriptElegido();
+    $('asistente-editar').hidden = !(elegido && estadoDesdePy(elegido.texto));
 }
 
 function nombreLibre(base) {
@@ -926,6 +930,60 @@ function iniciarTaller() {
     $('config-cerrar')?.addEventListener('click', () => config.close());
 }
 
+// ---------- Asistente «Nuevo robot» ----------
+let asistente = null;
+function textoRepo(nombre) {
+    return PROGRAMAS_REPO.find((p) => p.nombre === nombre)?.texto ?? '';
+}
+function verAsistente(abierto) {
+    $('asistente').hidden = !abierto;
+    document.querySelector('.taller-cols').hidden = abierto;
+}
+function iniciarAsistente() {
+    asistente = crearAsistente({
+        raiz: $('asistente'),
+        robots,
+        subir: async (robot, texto, alEstado) => {
+            if (combate.estado === 'cuenta' || combate.estado === 'combate') throw new Error('hay un combate en marcha en el Dojo');
+            robot.subiendo = true;
+            actualizarRobot(robot);
+            try {
+                await subirPrograma(robot.session, texto, {
+                    enMarcha: robot.enMarcha,
+                    alEstado,
+                    alProgreso: (x) => alEstado(`Enviando… ${Math.round(x * 100)} %`),
+                });
+                robot.telActivada = false;
+                registrar(robot, 'Explorador del asistente enviado y en marcha.');
+            } finally {
+                robot.subiendo = false;
+                actualizarRobot(robot);
+            }
+        },
+        mandar: (robot, texto) => mandar(robot, texto),
+        anadirPrograma: (nombre, texto) => {
+            const i = biblioteca.findIndex((p) => p.nombre === nombre);
+            if (i >= 0) biblioteca[i].texto = texto;
+            else biblioteca.push({ nombre, texto });
+            pintarBiblioteca(i >= 0 ? i : biblioteca.length - 1);
+        },
+        motorGenerico: () => textoRepo('robot_libre.py'),
+        explorador: () => textoRepo('explorador.py'),
+        cerrar: () => verAsistente(false),
+    });
+    $('asistente-nuevo').addEventListener('click', () => {
+        asistente.abrir();
+        verAsistente(true);
+    });
+    $('asistente-editar').addEventListener('click', () => {
+        const p = scriptElegido();
+        const estado = p && estadoDesdePy(p.texto);
+        if (!estado) return;
+        asistente.abrir(estado);
+        verAsistente(true);
+    });
+}
+
 // ---------- Vistas: TALLER y DOJO en la misma página (las conexiones no se cortan) ----------
 let vista = 'taller';
 function mostrarVista() {
@@ -1035,6 +1093,7 @@ for (const robot of Object.values(robots)) {
 if (!('bluetooth' in navigator)) {
     $('aviso-navegador').hidden = false;
 }
+iniciarAsistente();
 iniciarScripts();
 iniciarTaller();
 mostrarVista();

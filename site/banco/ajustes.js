@@ -13,7 +13,10 @@ const GRUPOS = [
     ['Sensor de suelo', /^(USA_SENSOR_SUELO|MODO_BORDE|UMBRAL_LUZ_BORDE)$/],
     ['Modos de combate', /^M\d_/],
     ['Hackeos recibidos', /^H_/],
-    ['Personalidad', /^(VOLUMEN_GENERAL|PITIDO_INGENIERO|SEGUNDOS_KO)$/],
+    ['Personalidad', /^(VOLUMEN_GENERAL|VOLUMEN|PITIDO_INGENIERO|SEGUNDOS_KO)$/],
+    // robots hechos con el asistente «Nuevo robot» (robot_libre.py)
+    ['Motores', /^[A-F]_/],
+    ['Reglas', /^(R\d+_|AUTO_)/],
 ];
 
 // De qué robot es cada arma: el amarillo lleva el martillo y el azul el elevador y la pala.

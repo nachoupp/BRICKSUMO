@@ -13,6 +13,7 @@
         />
         <link rel="stylesheet" href="./combate/combate.css" />
         <link rel="stylesheet" href="./taller.css" />
+        <link rel="stylesheet" href="./asistente/asistente.css" />
     </head>
     <body>
         <main class="dojo app">
@@ -91,6 +92,8 @@
                     <button type="button" id="renombrar-script" class="secundario">✏️ Renombrar</button>
                     <button type="button" id="duplicar-script" class="secundario">Duplicar</button>
                     <button type="button" id="borrar-script" class="secundario">Quitar</button>
+                    <button type="button" id="asistente-editar" class="secundario" hidden title="Este programa se hizo con el asistente: ábrelo para cambiarlo">🪄 Editar con el asistente</button>
+                    <button type="button" id="asistente-nuevo">＋ Nuevo robot</button>
                 </div>
                 <p class="nota">Elige un programa, edítalo si quieres y envíalo a cada robot. La lista vive solo en esta página: pulsa «Guardar en el ordenador» para conservar tus cambios (el robot guarda el programa compilado, no el texto).</p>
                 <div class="enviar-robot azul" data-robot="azul">
@@ -116,6 +119,8 @@
                     <span class="progreso" aria-live="polite"></span>
                 </div>
             </details>
+
+                <section id="asistente" class="asistente" aria-label="Asistente Nuevo robot" hidden></section>
 
                 <div class="taller-cols">
                 <section class="col-robot azul" data-col="azul" aria-label="Taller del robot azul">
