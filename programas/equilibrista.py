@@ -317,7 +317,8 @@ def leer_consola():
 def conectar_mando(espera_ms):
     try:
         return Remote(timeout=espera_ms)
-    except OSError:
+    except (OSError, RuntimeError):   # sin mando, o el Bluetooth falla ('Unknown error'): no tumbar el programa
+        wait(200)
         return None
 
 hub.light.on(Color.BLUE)
