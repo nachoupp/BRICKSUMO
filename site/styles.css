@@ -1,22 +1,21 @@
 :root {
     color-scheme: dark;
-    --bg: #0c1014;
-    --bg-elevated: #131a21;
-    --bg-soft: #18212a;
-    --border: #26323d;
-    --text: #eef4f8;
-    --muted: #9fb0bd;
-    --accent: #b7f34a;
-    --accent-strong: #d2ff7a;
-    --blue: #6cc7ff;
-    --orange: #ffb86b;
+    --bg: #141d1b;
+    --bg-elevated: #1c2926;
+    --bg-soft: #233430;
+    --border: #3a504a;
+    --text: #f3ecd6;
+    --muted: #a9b5a0;
+    --accent: #c9d36a;
+    --accent-strong: #e0e88f;
+    --blue: #8cc2bb;
+    --orange: #e8b062;
     --danger: #ff7a7a;
     --shadow: 0 24px 60px rgb(0 0 0 / 35%);
     --radius: 22px;
     --font:
-        "Inter", "SF Pro Display", "Segoe UI", system-ui, -apple-system,
-        sans-serif;
-    --mono: "SFMono-Regular", "Cascadia Code", "Roboto Mono", monospace;
+        "Rajdhani", "Zen Kaku Gothic New", "Segoe UI", system-ui, sans-serif;
+    --mono: "Orbitron", "Cascadia Code", monospace;
 }
 
 * {
@@ -31,8 +30,8 @@ body {
     margin: 0;
     min-width: 320px;
     background:
-        radial-gradient(circle at 12% 0%, rgb(183 243 74 / 14%), transparent 34rem),
-        radial-gradient(circle at 88% 12%, rgb(108 199 255 / 12%), transparent 30rem),
+        radial-gradient(circle at 12% 0%, rgb(201 211 106 / 14%), transparent 34rem),
+        radial-gradient(circle at 88% 12%, rgb(140 194 187 / 12%), transparent 30rem),
         var(--bg);
     color: var(--text);
     font-family: var(--font);
@@ -66,8 +65,8 @@ code {
     border: 1px solid var(--border);
     border-radius: calc(var(--radius) + 8px);
     background:
-        linear-gradient(135deg, rgb(183 243 74 / 10%), transparent 42%),
-        linear-gradient(315deg, rgb(108 199 255 / 8%), transparent 40%),
+        linear-gradient(135deg, rgb(201 211 106 / 10%), transparent 42%),
+        linear-gradient(315deg, rgb(140 194 187 / 8%), transparent 40%),
         var(--bg-elevated);
     box-shadow: var(--shadow);
 }
@@ -77,7 +76,7 @@ code {
     inset: auto -4rem -6rem auto;
     width: 20rem;
     height: 20rem;
-    border: 1px solid rgb(183 243 74 / 18%);
+    border: 1px solid rgb(201 211 106 / 18%);
     border-radius: 50%;
     content: "";
     pointer-events: none;
@@ -96,11 +95,11 @@ code {
     place-items: center;
     border-radius: 1rem;
     background: var(--accent);
-    color: #10150a;
+    color: #1b2210;
     font-size: 1.9rem;
     font-weight: 900;
     letter-spacing: -0.08em;
-    box-shadow: 0 0 0 6px rgb(183 243 74 / 10%);
+    box-shadow: 0 0 0 6px rgb(201 211 106 / 10%);
 }
 
 .eyebrow,
@@ -178,7 +177,7 @@ h3 {
 
 .button.primary {
     background: var(--accent);
-    color: #10150a;
+    color: #1b2210;
 }
 
 .button.primary:hover {
@@ -192,7 +191,7 @@ h3 {
 }
 
 .button.ghost:hover {
-    border-color: #3a4a58;
+    border-color: #4a615a;
     background: rgb(255 255 255 / 6%);
 }
 
@@ -216,8 +215,8 @@ h3 {
 }
 
 .badge.live {
-    border-color: rgb(183 243 74 / 35%);
-    background: rgb(183 243 74 / 9%);
+    border-color: rgb(201 211 106 / 35%);
+    background: rgb(201 211 106 / 9%);
     color: var(--accent-strong);
 }
 
@@ -227,7 +226,7 @@ h3 {
     border-radius: 50%;
     background: var(--accent);
     content: "";
-    box-shadow: 0 0 0 4px rgb(183 243 74 / 12%);
+    box-shadow: 0 0 0 4px rgb(201 211 106 / 12%);
 }
 
 main {
@@ -304,7 +303,7 @@ main {
 
 .dot.ok {
     background: var(--accent);
-    box-shadow: 0 0 0 4px rgb(183 243 74 / 10%);
+    box-shadow: 0 0 0 4px rgb(201 211 106 / 10%);
 }
 
 .grid {
@@ -336,7 +335,7 @@ main {
 }
 
 .status.done {
-    background: rgb(183 243 74 / 10%);
+    background: rgb(201 211 106 / 10%);
     color: var(--accent-strong);
 }
 
@@ -383,7 +382,7 @@ main {
     width: 0.72rem;
     height: 0.72rem;
     margin-top: 0.3rem;
-    border: 2px solid #3b4b59;
+    border: 2px solid #4a615a;
     border-radius: 50%;
     background: var(--bg-elevated);
 }
@@ -391,13 +390,13 @@ main {
 .timeline li.done .timeline-dot {
     border-color: var(--accent);
     background: var(--accent);
-    box-shadow: 0 0 0 4px rgb(183 243 74 / 9%);
+    box-shadow: 0 0 0 4px rgb(201 211 106 / 9%);
 }
 
 .timeline li.current .timeline-dot {
     border-color: var(--blue);
     background: var(--blue);
-    box-shadow: 0 0 0 4px rgb(108 199 255 / 10%);
+    box-shadow: 0 0 0 4px rgb(140 194 187 / 10%);
 }
 
 .timeline strong {
@@ -471,4 +470,37 @@ footer p {
     .button {
         transition: none;
     }
+}
+
+h1,
+h2,
+h3 {
+    font-family: "Zen Dots", "Zen Kaku Gothic New", sans-serif;
+    font-weight: 400;
+}
+
+h1,
+h2 {
+    color: #7fe9ff;
+    text-shadow:
+        0 0 8px rgb(127 233 255 / 55%),
+        2px 0 0 rgb(255 106 213 / 35%);
+}
+
+body {
+    font-size: 18px;
+}
+
+h1 {
+    font-size: clamp(1.8rem, 5vw, 3.6rem);
+    letter-spacing: 0.02em;
+}
+
+h2,
+h3 {
+    letter-spacing: 0.02em;
+}
+
+h3 {
+    font-size: 0.95rem;
 }

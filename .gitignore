@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-site/
 coverage/
 .vitest/
 *.log
@@ -7,3 +8,4 @@ coverage/
 .env
 .env.*
 !.env.example
+__pycache__/
