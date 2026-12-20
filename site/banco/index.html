@@ -11,13 +11,30 @@
     </head>
     <body>
         <main class="banco">
-            <header class="cabecera">
-                <div>
-                    <p class="etiqueta">BRICKSUMO</p>
-                    <h1>Banco de pruebas</h1>
+            <nav class="pantallas" aria-label="Pantallas de la app">
+                <span class="marca">BRICKSUMO</span>
+                <a class="pantalla activa" href="./" aria-current="page">TALLER</a>
+                <a class="pantalla" href="../combate/">DOJO</a>
+                <button type="button" id="rueda" class="rueda" aria-label="Configuración" title="Configuración">⚙</button>
+            </nav>
+
+            <dialog id="config" class="config">
+                <h2>Configuración</h2>
+                <dl class="datos">
+                    <div><dt>App</dt><dd>BRICKSUMO v0.1.0</dd></div>
+                    <div><dt>Navegador</dt><dd id="config-navegador">—</dd></div>
+                </dl>
+                <p class="nota">Esta app no guarda nada en el navegador: los ajustes viven en cada hub (botón SAVE) y los scripts, en tus archivos.</p>
+                <div class="fila">
+                    <a href="../estado/">Estado del proyecto</a>
+                    <a href="https://github.com/nachoupp/BRICKSUMO" rel="noreferrer">Repositorio</a>
                 </div>
-                <a href="../">Volver a la portada</a>
-            </header>
+                <div class="fila">
+                    <button type="button" id="config-cerrar" class="secundario">Cerrar</button>
+                </div>
+            </dialog>
+
+            <h1 class="titulo-taller">Taller</h1>
 
             <p id="aviso-navegador" class="aviso" hidden>
                 Este navegador no tiene Web Bluetooth. Usa Chrome o Edge en un Chromebook,

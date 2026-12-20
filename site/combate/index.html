@@ -19,6 +19,12 @@
                 Este navegador no tiene Web Bluetooth. Usa Chrome en un Chromebook, Windows, Mac o Android.
             </p>
 
+            <nav class="pantallas" aria-label="Pantallas de la app">
+                <span class="marca">BRICKSUMO</span>
+                <a class="pantalla" href="../banco/">TALLER</a>
+                <a class="pantalla activa" href="./" aria-current="page">DOJO</a>
+            </nav>
+
             <!-- Marcador -->
             <header class="hud">
                 <section class="placa azul" data-robot="azul" aria-label="Robot azul">
@@ -29,7 +35,7 @@
                     <div class="barra-cab"><span>VIDA</span><span class="pronto">llega en la capa 2</span></div>
                     <div class="barra"><div class="relleno vida" style="width: 100%"></div></div>
                     <div class="placa-pie">
-                        <span class="puntos"><span class="p-etq">PUNTOS</span><i class="bola"></i><i class="bola"></i><b data-campo="puntos">0</b></span>
+                        <span class="puntos"><span class="p-etq">PUNTOS</span><span class="orbes"></span><b data-campo="puntos">0</b></span>
                         <span class="conexion" data-campo="conexion">Sin conectar</span>
                         <button type="button" class="btn-conectar">Conectar azul</button>
                         <button type="button" class="btn-reconectar secundario" hidden>Reconectar</button>
@@ -40,12 +46,7 @@
                     <span class="kanji">相撲</span>
                     <span class="asalto" id="estado-combate">PREPARADOS</span>
                     <span class="reloj" id="reloj">2:00</span>
-                    <div class="marcador">
-                        <span class="m-azul" id="marcador-azul">0</span>
-                        <span class="guion">–</span>
-                        <span class="m-amarillo" id="marcador-amarillo">0</span>
-                    </div>
-                    <span class="regla">waza-ari ½ · ippon 1 · gana quien llega a 1</span>
+                    <span class="regla" id="regla">gana quien llega a 3 puntos</span>
                 </div>
 
                 <section class="placa amarillo" data-robot="amarillo" aria-label="Robot amarillo">
@@ -59,7 +60,7 @@
                         <button type="button" class="btn-conectar">Conectar amarillo</button>
                         <button type="button" class="btn-reconectar secundario" hidden>Reconectar</button>
                         <span class="conexion" data-campo="conexion">Sin conectar</span>
-                        <span class="puntos"><span class="p-etq">PUNTOS</span><i class="bola"></i><i class="bola"></i><b data-campo="puntos">0</b></span>
+                        <span class="puntos"><span class="p-etq">PUNTOS</span><span class="orbes"></span><b data-campo="puntos">0</b></span>
                     </div>
                 </section>
             </header>
@@ -149,7 +150,7 @@
                 <div class="arb-principal">
                     <button type="button" id="punto-azul" class="punto azul" title="Atajo: tecla A">
                         <span class="p-nombre">AZUL</span>
-                        <span class="p-mas">+½</span>
+                        <span class="p-mas">+1</span>
                         <span class="p-marca">lleva <b id="arb-azul">0</b></span>
                     </button>
                     <div class="arb-centro">
@@ -159,7 +160,7 @@
                     </div>
                     <button type="button" id="punto-amarillo" class="punto amarillo" title="Atajo: tecla L">
                         <span class="p-nombre">AMARILLO</span>
-                        <span class="p-mas">+½</span>
+                        <span class="p-mas">+1</span>
                         <span class="p-marca">lleva <b id="arb-amarillo">0</b></span>
                     </button>
                 </div>
@@ -167,17 +168,29 @@
                     <span class="etq">ÁRBITRO</span>
                     <button type="button" id="deshacer" disabled>↩ Deshacer último punto</button>
                     <button type="button" id="reiniciar">Reiniciar combate</button>
-                    <label class="duracion">Duración
+                    <label class="duracion">Combate
+                        <select id="tipo">
+                            <option value="1">A 1 punto · muerte súbita</option>
+                            <option value="3" selected>A 3 puntos</option>
+                            <option value="5">A 5 puntos</option>
+                            <option value="tiempo">Por tiempo · más puntos al acabar</option>
+                            <option value="supervivencia">Supervivencia · hasta salir del dojo</option>
+                        </select>
+                    </label>
+                    <label class="duracion" id="etq-duracion">Duración
                         <select id="duracion">
                             <option value="60">1 min</option>
                             <option value="120" selected>2 min</option>
                             <option value="180">3 min</option>
                         </select>
                     </label>
-                    <span class="etq">Atajos: A = azul · L = amarillo · Espacio = Hajime/Pausa · Z = deshacer</span>
+                    <button type="button" id="sacado-azul" class="sacado azul" hidden>Azul sacado del dojo</button>
+                    <button type="button" id="sacado-amarillo" class="sacado amarillo" hidden>Amarillo sacado del dojo</button>
                     <span class="hueco"></span>
-                    <a href="../">Portada</a>
+                    <label class="duracion"><input type="checkbox" id="snd-musica" checked /> Música</label>
+                    <label class="duracion"><input type="checkbox" id="snd-efectos" checked /> Efectos</label>
                 </div>
+                <p class="etq atajos">Atajos: A = punto azul · L = punto amarillo · Espacio = Hajime/Pausa · Z = deshacer</p>
             </footer>
 
             <details class="scripts" open>

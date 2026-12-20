@@ -10,6 +10,7 @@ import {
 import { Status, hasStatus } from '../../src/protocol/ble-pybricks.ts';
 import { HubSession } from '../../src/session/hub-session.ts';
 import { PROGRAMAS_REPO } from '../programas.js';
+import * as sonido from './sonido.js';
 import { fijarAjuste, subirPrograma } from '../subida.js';
 
 const $ = (id) => document.getElementById(id);
@@ -260,7 +261,10 @@ function sumarAura(robot, tipo, texto) {
     if (combate.estado !== 'combate') return;
     robot.combo = ahora - robot.ultimoPoder <= VENTANA_COMBO_MS ? robot.combo + 1 : 1;
     robot.ultimoPoder = ahora;
+    const antes = robot.aura;
     robot.aura = Math.min(100, robot.aura + PUNTOS_AURA[tipo]);
+    sonido.efecto(tipo);
+    if (antes < 100 && robot.aura >= 100) setTimeout(() => sonido.efecto('listo'), 450);
     suceso(robot.id, `${texto} · +${PUNTOS_AURA[tipo]} aura · combo x${robot.combo}`);
     pintarPoderes(robot);
 }
@@ -306,6 +310,7 @@ function detectarPoderes(robot, d) {
                 sumarAura(rival, 'golpe', 'golpe acertado');
             } else if (combate.estado === 'combate') {
                 suceso(robot.id, 'recibe un choque');
+                sonido.efecto('choque');
             }
         }
         robot.impAnt = imp;
@@ -606,16 +611,52 @@ function iniciarScripts() {
 // ---------- Árbitro: reloj y puntos ----------
 const combate = { estado: 'preparados', restante: 120, ultimo: 0, puntos: { azul: 0, amarillo: 0 }, historial: [] };
 
+// Tipos de combate: 1, 3 y 5 puntos (gana el primero en llegar), por tiempo (más puntos al acabar el reloj)
+// y supervivencia (sin límite de puntos ni de tiempo: pierde quien sale del dojo).
+const REGLAS = {
+    1: 'muerte súbita · gana el primer punto',
+    3: 'gana quien llega a 3 puntos',
+    5: 'gana quien llega a 5 puntos',
+    tiempo: 'gana quien tenga más puntos al acabar el reloj',
+    supervivencia: 'sin límite · pierde quien salga del dojo',
+};
+
+function tipo() {
+    return $('tipo').value;
+}
+
+function objetivo() {
+    const n = Number(tipo());
+    return Number.isFinite(n) ? n : 0; // 0: no se gana por puntos
+}
+
+function tiempoInicial() {
+    return tipo() === 'supervivencia' ? 0 : Number($('duracion').value);
+}
+
+// Orbes del dragón: una por punto que hay que ganar (7 si no hay objetivo, y se ven los que se vayan consiguiendo)
+function dibujarOrbes() {
+    const n = objetivo() || 7;
+    for (const robot of Object.values(robots)) {
+        const caja = robot.placa.querySelector('.orbes');
+        caja.replaceChildren(
+            ...Array.from({ length: n }, () => {
+                const o = document.createElement('i');
+                o.className = 'orbe';
+                o.textContent = '龍';
+                return o;
+            }),
+        );
+    }
+}
+
 function formatoReloj(seg) {
     const s = Math.max(0, Math.ceil(seg));
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
 function formatoPuntos(p) {
-    const enteros = Math.floor(p);
-    const medio = p - enteros >= 0.5;
-    if (enteros === 0) return medio ? '½' : '0';
-    return `${enteros}${medio ? '½' : ''}`;
+    return String(p);
 }
 
 function pintarCombate() {
@@ -623,9 +664,8 @@ function pintarCombate() {
     const textos = { preparados: 'PREPARADOS', cuenta: '¡ATENCIÓN!', combate: 'EN COMBATE', pausa: 'PAUSA', fin: 'FIN' };
     $('estado-combate').textContent = textos[combate.estado];
     for (const id of ['azul', 'amarillo']) {
-        $(`marcador-${id}`).textContent = formatoPuntos(combate.puntos[id]);
         poner(robots[id], 'puntos', formatoPuntos(combate.puntos[id]));
-        robots[id].placa.querySelectorAll('.bola').forEach((bola, i) => bola.classList.toggle('llena', combate.puntos[id] >= (i + 1) * 0.5));
+        robots[id].placa.querySelectorAll('.orbe').forEach((orbe, i) => orbe.classList.toggle('llena', combate.puntos[id] > i));
     }
     $('arb-estado').textContent = textos[combate.estado];
     $('arb-azul').textContent = formatoPuntos(combate.puntos.azul);
@@ -638,11 +678,20 @@ function pintarCombate() {
     $('pausa').textContent = combate.estado === 'pausa' ? 'Seguir' : 'Pausa';
     $('deshacer').disabled = combate.historial.length === 0;
     $('duracion').disabled = combate.estado !== 'preparados';
+    $('tipo').disabled = combate.estado !== 'preparados';
+    const superv = tipo() === 'supervivencia';
+    $('etq-duracion').hidden = superv;
+    $('regla').textContent = REGLAS[tipo()];
+    for (const id of ['azul', 'amarillo']) {
+        $(`sacado-${id}`).hidden = !superv;
+        $(`sacado-${id}`).disabled = combate.estado !== 'combate' && combate.estado !== 'pausa';
+    }
 }
 
 function hajime() {
+    sonido.activar();
     if (combate.estado === 'preparados') {
-        combate.restante = Number($('duracion').value);
+        combate.restante = tiempoInicial();
     }
     combate.estado = 'cuenta';
     pintarCombate();
@@ -650,10 +699,13 @@ function hajime() {
     const paso = () => {
         if (n > 0) {
             cartel(String(n), '', 900);
+            sonido.efecto('tic');
             n -= 1;
             setTimeout(paso, 1000);
         } else {
             cartel('¡HAJIME!', '', 1200);
+            sonido.efecto('hajime');
+            sonido.musica(true);
             combate.estado = 'combate';
             combate.ultimo = performance.now();
             suceso(null, '¡Hajime! empieza el combate');
@@ -663,12 +715,15 @@ function hajime() {
     paso();
 }
 
-function terminar(motivo) {
+function terminar(motivo, ganador = null) {
     combate.estado = 'fin';
+    sonido.musica(false);
+    sonido.efecto('fin');
     const { azul, amarillo } = combate.puntos;
     let texto = 'EMPATE';
     if (azul > amarillo) texto = 'GANA AZUL';
     if (amarillo > azul) texto = 'GANA AMARILLO';
+    if (ganador !== null) texto = `GANA ${NOMBRE[ganador]}`;
     cartel(texto, motivo, 6000);
     suceso(null, `${texto} (${motivo})`);
     pintarCombate();
@@ -676,19 +731,20 @@ function terminar(motivo) {
 
 function punto(id) {
     if (combate.estado === 'fin') return;
-    combate.puntos[id] += 0.5;
+    combate.puntos[id] += 1;
     combate.historial.push(id);
-    const ippon = combate.puntos[id] >= 1;
-    cartel(ippon ? '¡IPPON!' : '¡WAZA-ARI!', `${NOMBRE[id]} · +½ punto`);
-    suceso(id, 'waza-ari (punto manual)');
+    const meta = objetivo() > 0 && combate.puntos[id] >= objetivo();
+    cartel(meta ? '¡IPPON!' : '¡PUNTO!', `${NOMBRE[id]} · ${combate.puntos[id]}`);
+    sonido.efecto('punto');
+    suceso(id, 'punto (árbitro)');
     pintarCombate();
-    if (ippon) setTimeout(() => terminar('ippon'), 1600);
+    if (meta) setTimeout(() => terminar(`${objetivo()} puntos`), 1600);
 }
 
 function deshacer() {
     const id = combate.historial.pop();
     if (!id) return;
-    combate.puntos[id] -= 0.5;
+    combate.puntos[id] -= 1;
     if (combate.estado === 'fin') combate.estado = combate.restante > 0 ? 'pausa' : 'fin';
     suceso(id, 'punto anulado');
     pintarCombate();
@@ -696,7 +752,8 @@ function deshacer() {
 
 function reiniciar() {
     combate.estado = 'preparados';
-    combate.restante = Number($('duracion').value);
+    sonido.musica(false);
+    combate.restante = tiempoInicial();
     combate.puntos = { azul: 0, amarillo: 0 };
     combate.historial = [];
     $('sucesos').textContent = '';
@@ -707,8 +764,14 @@ function reiniciar() {
 setInterval(() => {
     if (combate.estado !== 'combate') return;
     const ahora = performance.now();
-    combate.restante -= (ahora - combate.ultimo) / 1000;
+    const dt = (ahora - combate.ultimo) / 1000;
     combate.ultimo = ahora;
+    if (tipo() === 'supervivencia') {
+        combate.restante += dt; // cuenta hacia arriba: cuánto se aguanta en el dojo
+        pintarCombate();
+        return;
+    }
+    combate.restante -= dt;
     if (combate.restante <= 0) {
         combate.restante = 0;
         terminar('se acabó el tiempo');
@@ -727,15 +790,18 @@ setInterval(() => {
 
 // ---------- Arranque ----------
 dibujarRadar();
+dibujarOrbes();
 pintarCombate();
 reiniciarPoderes();
 $('hajime').addEventListener('click', hajime);
 $('pausa').addEventListener('click', () => {
     if (combate.estado === 'combate') {
         combate.estado = 'pausa';
+        sonido.musica(false);
     } else if (combate.estado === 'pausa') {
         combate.estado = 'combate';
         combate.ultimo = performance.now();
+        sonido.musica(true);
     }
     pintarCombate();
 });
@@ -763,8 +829,29 @@ document.addEventListener('keydown', (e) => {
 });
 $('reiniciar').addEventListener('click', reiniciar);
 $('duracion').addEventListener('change', () => {
-    combate.restante = Number($('duracion').value);
+    combate.restante = tiempoInicial();
     pintarCombate();
+});
+$('tipo').addEventListener('change', () => {
+    combate.restante = tiempoInicial();
+    dibujarOrbes();
+    pintarCombate();
+});
+for (const id of ['azul', 'amarillo']) {
+    $(`sacado-${id}`).addEventListener('click', () => {
+        if (combate.estado !== 'combate' && combate.estado !== 'pausa') return;
+        suceso(id, 'sale del dojo');
+        terminar(`${NOMBRE[id].toLowerCase()} sale del dojo · aguantó ${formatoReloj(combate.restante)}`, id === 'azul' ? 'amarillo' : 'azul');
+    });
+}
+$('snd-musica').addEventListener('change', (e) => {
+    sonido.activar();
+    sonido.ponerMusica(e.target.checked);
+});
+$('snd-efectos').addEventListener('change', (e) => {
+    sonido.activar();
+    sonido.ponerEfectos(e.target.checked);
+    sonido.efecto('punto');
 });
 $('limpiar').addEventListener('click', () => {
     $('registro').textContent = '';

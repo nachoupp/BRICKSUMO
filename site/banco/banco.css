@@ -93,3 +93,14 @@ h2 { font-size: 16px; }
 .golpe:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 1px 0 rgb(0 0 0 / 45%); }
 .golpe:disabled { opacity: 0.45; }
 @media (max-width: 640px) { .mando { grid-template-columns: 1fr; } .joystick { max-width: 320px; margin: 0 auto; } }
+
+/* Navegación entre las dos pantallas */
+.pantallas { display: flex; align-items: center; gap: 10px; }
+.pantallas .marca { margin-right: auto; font: 400 13px 'Zen Dots', sans-serif; letter-spacing: 3px; color: var(--suave); }
+.pantalla { text-decoration: none; padding: 8px 18px; border-radius: 12px; border: 2px solid var(--borde); color: var(--texto); font: 400 14px 'Zen Dots', sans-serif; letter-spacing: 2px; }
+.pantalla.activa { background: var(--lima); color: var(--fondo); border-color: var(--lima); }
+.rueda { min-height: 44px; width: 44px; padding: 0; font-size: 24px; line-height: 1; background: transparent; color: var(--texto); border: 2px solid var(--borde); }
+.titulo-taller { margin: 0; }
+.config { background: var(--panel); color: var(--texto); border: 1px solid var(--borde); border-radius: 16px; padding: 20px; max-width: 460px; width: calc(100% - 32px); }
+.config::backdrop { background: rgb(0 0 0 / 60%); }
+.config .fila { margin-top: 12px; }

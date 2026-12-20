@@ -71,6 +71,13 @@ function error(texto) {
 
 // Los ajustes en vivo mandan órdenes por la misma cola que la consola.
 const ajustes = crearAjustes({ enviar: (texto) => mandar(texto), sistema });
+const rueda = document.getElementById('rueda');
+const config = document.getElementById('config');
+rueda?.addEventListener('click', () => {
+    document.getElementById('config-navegador').textContent = 'bluetooth' in navigator ? 'Chrome/Edge · Web Bluetooth disponible' : 'Sin Web Bluetooth: usa Chrome o Edge';
+    config.showModal();
+});
+document.getElementById('config-cerrar')?.addEventListener('click', () => config.close());
 const mando = crearMando({ enviar: (texto) => mandar(texto) });
 
 // ---------- Estado de la interfaz ----------

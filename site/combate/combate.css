@@ -833,28 +833,90 @@ body {
     flex-direction: row-reverse;
 }
 
-.bola {
-    width: 20px;
-    height: 20px;
+.orbes {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.amarillo .orbes {
+    flex-direction: row-reverse;
+}
+
+/* Orbes del dragón: apagadas hasta que se gana el punto, luego brillan como el ámbar */
+.orbe {
+    width: 26px;
+    height: 26px;
     border-radius: 50%;
-    border: 2px solid var(--azul);
+    display: grid;
+    place-items: center;
+    font: 700 13px var(--cuerpo);
+    font-style: normal;
+    color: transparent;
+    background: radial-gradient(circle at 35% 30%, #4a3a2a, #1c140d 70%);
+    border: 2px solid #5b4630;
     box-sizing: border-box;
 }
 
-.amarillo .bola {
-    border-color: var(--amarillo);
-}
-
-.bola.llena {
-    background: var(--azul);
-}
-
-.amarillo .bola.llena {
-    background: var(--amarillo);
+.orbe.llena {
+    color: #b3201a;
+    background: radial-gradient(circle at 35% 28%, #fff4c2 0%, #ffb52e 38%, #e0731a 78%, #9a420c 100%);
+    border-color: #ffd98a;
+    box-shadow:
+        0 0 10px #ffb52e,
+        0 0 22px rgb(255 140 30 / 55%);
 }
 
 .puntos b {
     font-family: var(--numeros);
     font-size: 14px;
     margin: 0 6px;
+}
+
+/* ---------- Navegación entre pantallas ---------- */
+.pantallas {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.pantallas .marca {
+    margin-right: auto;
+    font: 400 13px var(--titulo);
+    letter-spacing: 3px;
+    color: var(--suave);
+}
+
+.pantalla {
+    text-decoration: none;
+    padding: 8px 18px;
+    border-radius: 12px;
+    border: 2px solid var(--madera);
+    color: var(--texto);
+    font: 400 14px var(--titulo);
+    letter-spacing: 2px;
+}
+
+.pantalla.activa {
+    background: var(--neon);
+    color: #0c1014;
+    border-color: var(--neon);
+    box-shadow: 0 0 14px rgb(127 233 255 / 55%);
+}
+
+.sacado.azul {
+    border-color: var(--azul);
+}
+
+.sacado.amarillo {
+    border-color: var(--amarillo);
+}
+
+.atajos {
+    margin: 4px 0 0;
+}
+
+[hidden] {
+    display: none !important;
 }

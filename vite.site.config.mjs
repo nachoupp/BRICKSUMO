@@ -1,4 +1,4 @@
-// Construye la web de Vercel: la portada, el banco de pruebas y el modo combate.
+// Construye la web de Vercel: la entrada (lleva al Taller), el Taller, el Dojo y la página de estado del proyecto.
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 
@@ -11,7 +11,8 @@ export default defineConfig({
         emptyOutDir: true,
         rollupOptions: {
             input: {
-                portada: resolve(raiz, 'index.html'),
+                inicio: resolve(raiz, 'index.html'),
+                estado: resolve(raiz, 'estado/index.html'),
                 banco: resolve(raiz, 'banco/index.html'),
                 combate: resolve(raiz, 'combate/index.html'),
             },
