@@ -66,8 +66,39 @@ wait(500)
                 </div>
             </section>
 
+            <section class="tarjeta" aria-labelledby="t-mando">
+                <h2 id="t-mando">3 · Mando</h2>
+                <div class="fila modos">
+                    <button type="button" class="secundario" data-mando="MODO 1" disabled>Manual</button>
+                    <button type="button" class="secundario" data-mando="MODO 2" disabled>Evasión</button>
+                    <button type="button" class="secundario" data-mando="MODO 3" disabled>Radar</button>
+                    <button type="button" class="secundario" data-mando="MODO 4" disabled>Hacker</button>
+                </div>
+                <div class="mando">
+                    <div id="mando-zona" class="joystick apagado" role="application" aria-label="Joystick: arrastra para mover el robot">
+                        <div id="mando-palanca" class="palanca"></div>
+                    </div>
+                    <div class="mando-lado">
+                        <dl class="lecturas">
+                            <div><dt>AVANCE</dt><dd id="mando-avance">0 %</dd></div>
+                            <div><dt>GIRO</dt><dd id="mando-giro">0 %</dd></div>
+                        </dl>
+                        <button type="button" class="golpe" data-mando="B1" disabled>GOLPE</button>
+                        <div class="fila">
+                            <button type="button" class="secundario" data-mando="B4" disabled>Marcha</button>
+                            <button type="button" class="secundario" data-mando="B3" disabled>Especial</button>
+                            <button type="button" class="secundario" data-mando="B2" disabled>Cambiar modo</button>
+                        </div>
+                    </div>
+                </div>
+                <p class="nota">
+                    Teclado: flechas o WASD mueven, barra espaciadora golpea, G cambia la marcha, E es el especial y M el modo.
+                    Necesita sumo_master_v2.py en marcha. Pon el robot en el aire la primera vez.
+                </p>
+            </section>
+
             <section class="tarjeta" aria-labelledby="t-ajustes">
-                <h2 id="t-ajustes">3 · Ajustes en vivo</h2>
+                <h2 id="t-ajustes">4 · Ajustes en vivo</h2>
                 <p class="nota">
                     Mueve un control y el robot lo recibe al momento (orden SET). Los límites son los del propio
                     programa. «Guardar en el hub» los conserva al apagar. Necesita sumo_master_v2.py en marcha.
@@ -103,7 +134,7 @@ wait(500)
             </section>
 
             <section class="tarjeta" aria-labelledby="t-consola">
-                <h2 id="t-consola">4 · Consola</h2>
+                <h2 id="t-consola">5 · Consola</h2>
                 <pre id="salida" class="salida" aria-live="polite"></pre>
                 <form id="form-orden" class="fila">
                     <label for="orden" class="oculto">Orden para el hub</label>

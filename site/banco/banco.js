@@ -12,6 +12,7 @@ import { HubSession } from '../../src/session/hub-session.ts';
 import { PROGRAMAS_REPO } from '../programas.js';
 import { subirPrograma } from '../subida.js';
 import { crearAjustes } from './ajustes.js';
+import { crearMando } from './mando.js';
 
 const $ = (id) => document.getElementById(id);
 const ui = {
@@ -70,6 +71,7 @@ function error(texto) {
 
 // Los ajustes en vivo mandan órdenes por la misma cola que la consola.
 const ajustes = crearAjustes({ enviar: (texto) => mandar(texto), sistema });
+const mando = crearMando({ enviar: (texto) => mandar(texto) });
 
 // ---------- Estado de la interfaz ----------
 function actualizarBotones() {
@@ -82,6 +84,7 @@ function actualizarBotones() {
     ui.orden.disabled = !conectado;
     ui.mandar.disabled = !conectado;
     ajustes.habilitar(conectado);
+    mando.habilitar(conectado);
 }
 
 function limpiarDatosHub() {
