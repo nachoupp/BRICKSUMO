@@ -257,6 +257,14 @@ def ejecutar(orden):
         AJUSTES["OBJETIVO"][0] = max(-900, min(900, int(s * hub.imu.tilt()[0] * 10)))
         hub.speaker.beep(2000, 150)
         print("OK OBJETIVO={} (sin guardar: escribe SAVE)".format(aj("OBJETIVO")))
+    elif cmd == "MEDIR":
+        # 10 s mostrando la inclinación (+ = delante) sin mover nada: sirve para comprobar el sentido
+        print("OK midiendo 10 s: inclina el robot hacia delante, tiene que salir +")
+        t = StopWatch()
+        while t.time() < 10000:
+            print("MEDIR {:.1f} grados".format(inclinacion() + aj("OBJETIVO") / 10 - aj("OBJETIVO") / 10))
+            wait(250)
+        print("OK fin de la medida")
     elif cmd == "VER":
         print("OK ver equilibrista tipo=3")
     elif cmd == "TEL" and len(partes) == 3 and partes[1] == "RAPIDA":
