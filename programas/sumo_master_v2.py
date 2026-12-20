@@ -500,7 +500,8 @@ reloj_pala = StopWatch()
 
 def accionar_arma():
     """Lanza el ataque y vuelve enseguida al bucle (la vuelta a reposo es automática)."""
-    global estado_pala
+    global estado_pala, golpes
+    golpes += 1                              # la app enciende el LED ARMA cuando cambia
     crono_arma.reset()                       # el detector de choques ignora el golpe propio
     if efecto == 4:                          # 💤 ARMA DORMIDA: no hace nada
         hub.speaker.beep(150, 80)
@@ -635,6 +636,7 @@ crono_hub, crono_sonar, crono_caida = StopWatch(), StopWatch(), StopWatch()
 crono_reconexion, crono_tel = StopWatch(), StopWatch()
 crono_impacto, crono_arma = StopWatch(), StopWatch()
 impactos = 0                                 # choques contados desde que arrancó el programa
+golpes = 0                                   # veces que el jugador ha pulsado el arma (para el LED de la app)
 ax0, ay0, az0 = hub.imu.acceleration(Axis.X), hub.imu.acceleration(Axis.Y), hub.imu.acceleration(Axis.Z)
 
 def nuevo(boton):
@@ -820,8 +822,10 @@ while True:
     if telemetria and crono_tel.time() > 200:
         crono_tel.reset()
         arma = arma_motor.angle() if arma_motor else elevador_motor.angle()
-        print("T modo={} marcha={} dist={} arma={} caido={} mando={} vel={} giro={} hack={} imp={}".format(
+        cabeceo, lado = hub.imu.tilt()       # inclinación en grados para el nivel de la app
+        print("T modo={} marcha={} dist={} arma={} caido={} mando={} vel={} giro={} hack={} imp={} cab={} lad={} gol={}".format(
             NOMBRES_MODO[modo_actual - 1], marcha_actual, sensor_ojos.distance(), arma,
-            int(caido), int(mando is not None), velocidad, giro, efecto, impactos))
+            int(caido), int(mando is not None), velocidad, giro, efecto, impactos,
+            int(cabeceo), int(lado), golpes))
 
     wait(10)

@@ -91,14 +91,28 @@
                         </div>
                     </div>
                     <p class="p-etq directo">EN DIRECTO</p>
-                    <dl>
-                        <div><dt>RADAR</dt><dd data-campo="dist">—</dd></div>
-                        <div><dt>ARMA</dt><dd data-campo="arma">—</dd></div>
-                        <div><dt>VELOCIDAD</dt><dd data-campo="vel">—</dd></div>
-                        <div><dt>MANDO</dt><dd data-campo="mando">—</dd></div>
-                        <div><dt>VOLCADO</dt><dd data-campo="caido">—</dd></div>
-                        <div><dt>HACKEO</dt><dd data-campo="hack">—</dd></div>
-                    </dl>
+                    <div class="vivo">
+                        <div class="v-caja v-radar">
+                            <span class="v-etq">RADAR</span>
+                            <div class="vu" data-campo="vu"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                            <b class="v-num" data-campo="dist">—</b>
+                        </div>
+                        <div class="v-caja v-led"><span class="v-etq">ARMA</span><i class="led led-arma" data-campo="led-arma"></i></div>
+                        <div class="v-caja v-led"><span class="v-etq">MANDO</span><i class="led led-mando" data-campo="led-mando"></i></div>
+                        <div class="v-caja v-vel"><span class="v-etq">VELOCIDAD</span><b class="v-num" data-campo="vel">—</b></div>
+                        <div class="v-caja v-nivel">
+                            <span class="v-etq">POSICIÓN</span>
+                            <div class="nivel" data-campo="nivel">
+                                <div class="agua"></div>
+                                <svg class="bot" viewBox="0 0 40 28" aria-hidden="true"><rect x="6" y="4" width="28" height="15" rx="3"/><rect x="11" y="8" width="5" height="4" class="ojo"/><rect x="24" y="8" width="5" height="4" class="ojo"/><circle cx="11" cy="22" r="5"/><circle cx="29" cy="22" r="5"/></svg>
+                            </div>
+                            <b class="v-num" data-campo="caido">—</b>
+                        </div>
+                        <div class="v-caja v-hack">
+                            <span class="v-etq">HACKEO</span>
+                            <div class="hack-anim" data-campo="hack-anim"><span data-campo="hack">—</span></div>
+                        </div>
+                    </div>
                     <button type="button" class="btn-arrancar secundario" hidden>Arrancar programa</button>
                 </section>
 
@@ -132,14 +146,28 @@
                         </div>
                     </div>
                     <p class="p-etq directo">EN DIRECTO</p>
-                    <dl>
-                        <div><dt>RADAR</dt><dd data-campo="dist">—</dd></div>
-                        <div><dt>ARMA</dt><dd data-campo="arma">—</dd></div>
-                        <div><dt>VELOCIDAD</dt><dd data-campo="vel">—</dd></div>
-                        <div><dt>MANDO</dt><dd data-campo="mando">—</dd></div>
-                        <div><dt>VOLCADO</dt><dd data-campo="caido">—</dd></div>
-                        <div><dt>HACKEO</dt><dd data-campo="hack">—</dd></div>
-                    </dl>
+                    <div class="vivo">
+                        <div class="v-caja v-radar">
+                            <span class="v-etq">RADAR</span>
+                            <div class="vu" data-campo="vu"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                            <b class="v-num" data-campo="dist">—</b>
+                        </div>
+                        <div class="v-caja v-led"><span class="v-etq">ARMA</span><i class="led led-arma" data-campo="led-arma"></i></div>
+                        <div class="v-caja v-led"><span class="v-etq">MANDO</span><i class="led led-mando" data-campo="led-mando"></i></div>
+                        <div class="v-caja v-vel"><span class="v-etq">VELOCIDAD</span><b class="v-num" data-campo="vel">—</b></div>
+                        <div class="v-caja v-nivel">
+                            <span class="v-etq">POSICIÓN</span>
+                            <div class="nivel" data-campo="nivel">
+                                <div class="agua"></div>
+                                <svg class="bot" viewBox="0 0 40 28" aria-hidden="true"><rect x="6" y="4" width="28" height="15" rx="3"/><rect x="11" y="8" width="5" height="4" class="ojo"/><rect x="24" y="8" width="5" height="4" class="ojo"/><circle cx="11" cy="22" r="5"/><circle cx="29" cy="22" r="5"/></svg>
+                            </div>
+                            <b class="v-num" data-campo="caido">—</b>
+                        </div>
+                        <div class="v-caja v-hack">
+                            <span class="v-etq">HACKEO</span>
+                            <div class="hack-anim" data-campo="hack-anim"><span data-campo="hack">—</span></div>
+                        </div>
+                    </div>
                     <button type="button" class="btn-arrancar secundario" hidden>Arrancar programa</button>
                 </section>
             </div>

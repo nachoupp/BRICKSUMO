@@ -19,6 +19,8 @@ const encoder = new TextEncoder();
 
 const NOMBRE = { azul: 'AZUL', amarillo: 'AMARILLO' };
 const HACKEOS = ['—', 'niebla', 'barro', 'mando loco', 'arma dormida', 'congelado'];
+const ICONO_HACK = ['', '🌫️', '🟫', '🌀', '💤', '🧊'];
+const RADAR_MAX_MM = 1000; // el vúmetro se llena cuando el rival está a menos de esto (diámetro del tatami)
 
 // ---------- Estado de cada robot ----------
 function nuevoRobot(id) {
@@ -39,6 +41,7 @@ function nuevoRobot(id) {
         ultimoGolpe: 0,
         tieneImu: false,
         volcadoDesde: null,
+        golAnt: null,
         impAnt: null,
         ultimoImpacto: -Infinity,
         golpePendiente: null,
@@ -212,12 +215,38 @@ function telemetria(robot, linea) {
     if (d.dist) {
         const mm = Number(d.dist);
         poner(robot, 'dist', mm >= 2000 ? 'nada' : `${mm} mm`, mm < 150);
+        // Vúmetro: más segmentos cuanto más cerca está el rival
+        const n = mm >= 2000 ? 0 : Math.round(10 * (1 - Math.min(mm, RADAR_MAX_MM) / RADAR_MAX_MM));
+        for (const vu of campo(robot, 'vu')) [...vu.children].forEach((s, i) => s.classList.toggle('on', i < n));
     }
-    if (d.arma) poner(robot, 'arma', `${d.arma}°`);
+    // LED ARMA: se enciende cuando el jugador pulsa el arma (contador gol del hub;
+    // con un programa antiguo, cuando el arma gira de golpe)
+    const armaAhora = Number(d.arma);
+    const pulsada = d.gol !== undefined ? robot.golAnt !== null && Number(d.gol) !== robot.golAnt : robot.armaAnt !== null && Math.abs(armaAhora - robot.armaAnt) >= GIRO_ARMA_DEG;
+    if (d.gol !== undefined) robot.golAnt = Number(d.gol);
+    if (pulsada) {
+        for (const led of campo(robot, 'led-arma')) {
+            led.classList.add('on');
+            clearTimeout(led.apagar);
+            led.apagar = setTimeout(() => led.classList.remove('on'), 700);
+        }
+    }
     if (d.vel) poner(robot, 'vel', `${d.vel} mm/s`);
-    if (d.mando) poner(robot, 'mando', d.mando === '1' ? 'Sí' : 'No', d.mando !== '1');
+    if (d.mando) for (const led of campo(robot, 'led-mando')) led.classList.toggle('on', d.mando === '1');
     const caido = d.caido === '1';
-    poner(robot, 'caido', caido ? '¡SÍ!' : 'No', caido);
+    // Nivel de agua: el agua se queda horizontal y se inclina respecto al robot como en un nivel de burbuja
+    const cab = Number(d.cab);
+    const lad = Number(d.lad);
+    const hayNivel = Number.isFinite(cab) && Number.isFinite(lad);
+    for (const nivel of campo(robot, 'nivel')) {
+        nivel.classList.toggle('caido', caido);
+        const agua = nivel.querySelector('.agua');
+        agua.style.transform = hayNivel && !caido ? `translateY(${Math.max(-40, Math.min(40, cab)) * 0.5}px) rotate(${-lad}deg)` : '';
+    }
+    if (robot.volcadoDesde === null || !caido) {
+        const incl = hayNivel ? Math.round(Math.max(Math.abs(cab), Math.abs(lad))) : 0;
+        poner(robot, 'caido', caido ? '¡TUMBADO!' : incl >= 15 ? `inclinado ${incl}°` : 'de pie', caido || incl >= 15);
+    }
     // Aviso al volcar y al levantarse (haya combate en marcha o no)
     if (caido && robot.volcadoDesde === null) {
         robot.volcadoDesde = performance.now();
@@ -229,7 +258,11 @@ function telemetria(robot, linea) {
     }
     sprites[robot.id].classList.toggle('caido', caido);
     const hack = Number(d.hack ?? 0);
-    poner(robot, 'hack', HACKEOS[hack] ?? '—', hack > 0);
+    poner(robot, 'hack', hack > 0 ? `${ICONO_HACK[hack] ?? ''} ${(HACKEOS[hack] ?? '').toUpperCase()}` : '—', hack > 0);
+    for (const caja of campo(robot, 'hack-anim')) {
+        caja.classList.toggle('activo', hack > 0);
+        caja.dataset.hack = String(hack);
+    }
     sprites[robot.id].classList.toggle('hackeado', hack > 0);
     detectarPoderes(robot, d);
 }
@@ -783,7 +816,7 @@ setInterval(() => {
 setInterval(() => {
     for (const robot of Object.values(robots)) {
         if (robot.volcadoDesde !== null) {
-            poner(robot, 'caido', `¡SÍ! ${Math.round((performance.now() - robot.volcadoDesde) / 1000)} s`, true);
+            poner(robot, 'caido', `¡TUMBADO! ${Math.round((performance.now() - robot.volcadoDesde) / 1000)} s`, true);
         }
     }
 }, 500);

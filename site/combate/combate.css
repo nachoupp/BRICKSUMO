@@ -920,3 +920,38 @@ body {
 [hidden] {
     display: none !important;
 }
+
+/* ---------- EN DIRECTO: vúmetro, LEDs, nivel de agua y hackeo ---------- */
+.vivo { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.v-caja { background: var(--oscuro); border-radius: 10px; padding: 6px 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.v-radar, .v-vel, .v-nivel, .v-hack { grid-column: span 2; }
+.v-etq { align-self: flex-start; font-size: 10px; letter-spacing: 1px; color: var(--suave); }
+.v-num { font: 700 14px var(--cuerpo); }
+.v-num.alerta { color: #ff9f66; }
+
+.vu { display: flex; gap: 3px; width: 100%; height: 18px; }
+.vu i { flex: 1; border-radius: 3px; background: #26302c; }
+.vu i.on:nth-child(-n + 5) { background: #4fd16b; box-shadow: 0 0 6px #4fd16b; }
+.vu i.on:nth-child(n + 6):nth-child(-n + 8) { background: #ffd23f; box-shadow: 0 0 6px #ffd23f; }
+.vu i.on:nth-child(n + 9) { background: #ff4d4d; box-shadow: 0 0 8px #ff4d4d; }
+
+.led { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #4a4a44, #1b1b18 70%); border: 2px solid #3a3a33; transition: background 0.1s, box-shadow 0.1s; }
+.led-arma.on { background: radial-gradient(circle at 35% 30%, #fff1d6, #ff8a2a 55%, #c4400c); box-shadow: 0 0 14px #ff8a2a, 0 0 28px rgb(255 138 42 / 50%); border-color: #ffc58a; }
+.led-mando.on { background: radial-gradient(circle at 35% 30%, #e6ffe9, #4fd16b 55%, #1d7a32); box-shadow: 0 0 12px #4fd16b; border-color: #9ff0ae; }
+
+.nivel { position: relative; width: 96px; height: 96px; border-radius: 50%; overflow: hidden; border: 3px solid var(--neon); background: #0f1a1c; box-shadow: inset 0 0 12px rgb(0 0 0 / 70%), 0 0 10px rgb(127 233 255 / 35%); }
+.nivel .agua { position: absolute; left: -50%; right: -50%; top: 50%; height: 150%; background: linear-gradient(180deg, rgb(127 233 255 / 85%), rgb(40 110 200 / 85%) 40%, #123a6a); transform-origin: 50% 0; transition: transform 0.2s linear; }
+.nivel .bot { position: absolute; left: 50%; top: 50%; width: 46px; transform: translate(-50%, -50%); fill: #1b1410; stroke: var(--texto); stroke-width: 1.5; transition: transform 0.3s; }
+.nivel .bot .ojo { fill: var(--neon); stroke: none; }
+.nivel.caido { border-color: #ff4d4d; animation: parpadeo 0.5s steps(2) infinite; }
+.nivel.caido .agua { transform: translateY(20px) rotate(90deg); }
+.nivel.caido .bot { transform: translate(-50%, -50%) rotate(90deg); }
+.nivel.caido .bot .ojo { fill: #ff4d4d; }
+@keyframes parpadeo { 50% { opacity: 0.25; box-shadow: 0 0 18px #ff4d4d; } }
+
+.hack-anim { width: 100%; min-height: 34px; display: grid; place-items: center; border-radius: 8px; font: 700 15px var(--cuerpo); color: var(--suave); }
+.hack-anim.activo { color: #fff; background: repeating-linear-gradient(0deg, rgb(255 106 213 / 25%) 0 2px, transparent 2px 4px), #2a0f2a; border: 2px solid var(--neon-2); text-shadow: 2px 0 #7fe9ff, -2px 0 #ff6ad5; animation: glitch 0.35s infinite, latido 1s ease-in-out infinite; }
+.hack-anim.activo span { font-family: var(--titulo); letter-spacing: 2px; }
+@keyframes glitch { 0% { transform: translate(0); } 20% { transform: translate(-2px, 1px); } 40% { transform: translate(2px, -1px); } 60% { transform: translate(-1px, -1px); } 80% { transform: translate(1px, 1px); } 100% { transform: translate(0); } }
+@keyframes latido { 50% { box-shadow: 0 0 18px var(--neon-2); } }
+@media (prefers-reduced-motion: reduce) { .hack-anim.activo, .nivel.caido { animation: none; } }
