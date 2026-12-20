@@ -27,13 +27,16 @@ PROGRAMA = "equilibrista"
 
 from pybricks.hubs import PrimeHub
 from pybricks.pupdevices import Motor, UltrasonicSensor, Remote
-from pybricks.parameters import Port, Direction, Color, Button
+from pybricks.parameters import Port, Direction, Color, Button, Axis
 from pybricks.tools import wait, StopWatch
 from usys import stdin
 from uselect import poll
 import ustruct
 
-hub = PrimeHub()
+# Orientación del hub EN EL ROBOT DE PIE (ejes del robot: X delante, Z arriba).
+# De pie el hub queda vertical: la cara de arriba (botones) mira hacia atrás y el USB mira hacia arriba.
+# Así tilt() lee ~0° de pie y no se aplana cerca de 90°.
+hub = PrimeHub(top_side=-Axis.X, front_side=Axis.Z)
 
 # ==============================================================================
 # 🎚️ AJUSTES (salen como faders en el Taller)
@@ -67,7 +70,7 @@ ORIGINALES = {r[0]: r[1] for r in RANGOS}
 def aj(nombre):
     return AJUSTES[nombre][0]
 
-FIRMA = 8300                                 # distinta de los otros programas: no mezcla lo guardado
+FIRMA = 8310                                 # distinta de los otros programas: no mezcla lo guardado
 
 def huella(k):
     return sum((ORIGINALES[n] + sum(ord(c) for c in n)) * (i + 1) for i, n in enumerate(NOMBRES[:k])) % 30000
