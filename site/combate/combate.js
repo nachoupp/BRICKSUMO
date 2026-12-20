@@ -23,6 +23,7 @@ const encoder = new TextEncoder();
 const NOMBRE = { azul: 'AZUL', amarillo: 'AMARILLO' };
 const HACKEOS = ['—', 'niebla', 'barro', 'mando loco', 'arma dormida', 'congelado'];
 const ICONO_HACK = ['', '🌫️', '🟫', '🌀', '💤', '🧊'];
+const NUMERO_KANJI = ['一', '二', '三', '四', '五', '六', '七'];
 const RADAR_MAX_MM = 1000; // el vúmetro se llena cuando el rival está a menos de esto (diámetro del tatami)
 
 // ---------- Estado de cada robot ----------
@@ -720,10 +721,10 @@ function dibujarOrbes() {
     for (const robot of Object.values(robots)) {
         const caja = robot.placa.querySelector('.orbes');
         caja.replaceChildren(
-            ...Array.from({ length: n }, () => {
+            ...Array.from({ length: n }, (_, i) => {
                 const o = document.createElement('i');
                 o.className = 'orbe';
-                o.textContent = '龍';
+                o.textContent = NUMERO_KANJI[i] ?? String(i + 1); // cada orbe lleva su número en japonés
                 return o;
             }),
         );

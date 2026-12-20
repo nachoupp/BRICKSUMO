@@ -844,28 +844,47 @@ body {
     flex-direction: row-reverse;
 }
 
-/* Orbes del dragón: apagadas hasta que se gana el punto, luego brillan como el ámbar */
+/* Orbes: esferas de cristal ámbar con su número en japonés. Apagadas hasta que se gana el punto. */
 .orbe {
-    width: 26px;
-    height: 26px;
+    position: relative;
+    width: 30px;
+    height: 30px;
     border-radius: 50%;
     display: grid;
     place-items: center;
-    font: 700 13px var(--cuerpo);
+    font: 700 14px 'Zen Kaku Gothic New', var(--cuerpo);
     font-style: normal;
-    color: transparent;
-    background: radial-gradient(circle at 35% 30%, #4a3a2a, #1c140d 70%);
-    border: 2px solid #5b4630;
+    color: rgb(255 255 255 / 18%);
+    background: radial-gradient(circle at 50% 70%, #3a2c1e, #1c140d 75%);
+    border: 1px solid #5b4630;
     box-sizing: border-box;
+    overflow: hidden;
+}
+
+/* brillo de cristal en la parte de arriba */
+.orbe::before {
+    content: '';
+    position: absolute;
+    top: 6%;
+    left: 18%;
+    width: 64%;
+    height: 40%;
+    border-radius: 50%;
+    background: linear-gradient(180deg, rgb(255 255 255 / 30%), rgb(255 255 255 / 0%));
 }
 
 .orbe.llena {
-    color: #b3201a;
-    background: radial-gradient(circle at 35% 28%, #fff4c2 0%, #ffb52e 38%, #e0731a 78%, #9a420c 100%);
-    border-color: #ffd98a;
+    color: #c4281c;
+    text-shadow: 0 0 2px #ffe3a0;
+    background: radial-gradient(circle at 50% 72%, #ffe37a 0%, #ffb21f 45%, #f08a0c 78%, #c25e05 100%);
+    border-color: #e89a2a;
     box-shadow:
-        0 0 10px #ffb52e,
-        0 0 22px rgb(255 140 30 / 55%);
+        0 0 10px rgb(255 178 31 / 80%),
+        0 0 22px rgb(255 140 30 / 45%);
+}
+
+.orbe.llena::before {
+    background: linear-gradient(180deg, rgb(255 255 255 / 85%), rgb(255 255 255 / 10%));
 }
 
 .puntos b {
