@@ -356,7 +356,7 @@ def ejecutar(orden):
         app_activa = True
         crono_app.reset()
     if cmd in ("AYUDA", "?"):
-        print("OK órdenes: GET | SET NOMBRE VALOR | SAVE | LOAD | RESET | DESC | TEL ON/OFF | VER | MODO 1-2 | MOTOR letra")
+        print("OK órdenes: GET | SET NOMBRE VALOR | SAVE | LOAD | RESET | DESC | TEL ON/OFF | VER | MODO 1-2 | MOTOR letra | GRABAR 1-2 | BAILE 0-2 | BAILES | BORRAR 1-2")
     elif cmd == "GET":
         print("OK " + " ".join("{}={}".format(n, aj(n)) for n in NOMBRES))
     elif cmd == "DESC":
@@ -412,6 +412,19 @@ def ejecutar(orden):
         print("OK", hacer("m:" + partes[1]))
     elif cmd == "MODO" and len(partes) == 2 and partes[1] in ("1", "2"):
         set_modo(int(partes[1])); print("OK modo", NOMBRES_MODO[modo_actual - 1])
+    elif cmd == "GRABAR" and len(partes) == 2 and partes[1] in ("1", "2"):
+        grabar_baile(int(partes[1]))
+    elif cmd == "BAILE" and len(partes) == 2 and partes[1] in ("0", "1", "2"):
+        if partes[1] == "0":
+            parar_baile(); print("OK baile parado")
+        else:
+            bailar(int(partes[1]))
+    elif cmd == "BAILES":
+        info_bailes()
+    elif cmd == "BORRAR" and len(partes) == 2 and partes[1] in ("1", "2"):
+        hub.system.storage(BAILE_INICIO + (int(partes[1]) - 1) * BAILE_HUECO, write=bytes([0, 0, 0]))
+        print("OK baile", partes[1], "borrado: vuelve el de serie")
+        info_bailes()
     else:
         print("ERR orden desconocida:", orden, "(escribe AYUDA)")
 
@@ -507,6 +520,178 @@ def reglas(distancia, impacto):
             print("OK regla {}: {}".format(i + 1, hacer(r["hacer"])))
 
 # ==============================================================================
+# 💃 BAILES · se graban moviendo el robot con la mano y el hub los repite
+# ==============================================================================
+# Baile 1 = inicio de pelea · Baile 2 = victoria. Se guardan en la memoria del hub
+# (después de los ajustes) y aguantan apagados. Cada baile dura unos 4-5 s.
+# Sin baile grabado se usa el de serie: saludo y vuelta de 360° / tembleque. BORRAR 1-2 lo recupera.
+# Grabar: orden GRABAR 1/2 desde la app (Taller › BAILES).
+# Terminar la grabación: botón Bluetooth del hub u orden FIN.
+BAILE_INICIO = 200                           # byte de la memoria donde empieza el baile 1
+BAILE_HUECO = 156                            # bytes por baile (dos bailes caben en los 512)
+BAILE_PASO = 100                             # ms entre muestras
+BAILE_MOTORES = ([mot_izq, mot_der] if db else []) + [ACCIONES[m["puerto"]].motor for m in CONFIG["motores"]]
+MAGIA_BAILE = 0xB1
+BAILE_GIRO = 360 * RUEDAS.get("eje", 112) // RUEDAS.get("diametro", 56) if RUEDAS else 0
+_m0 = CONFIG["motores"][0] if CONFIG["motores"] else {}
+# el arma principal saluda un poco hacia su posición de trabajo (las que giran sin tope, no)
+BAILE_SALUDO = (25 if _m0.get("pos2", 0) >= 0 else -25) if _m0.get("accion") in ("golpe", "alternar", "vaiven") else 0
+if _m0.get("pos2") and abs(_m0["pos2"]) < 25:
+    BAILE_SALUDO = _m0["pos2"]
+baile = None                                 # baile en marcha: {"datos", "n", "i", "obj", "inicio", "reloj"}
+
+def motores_baile():
+    """Ruedas y armas, siempre en el mismo orden."""
+    return BAILE_MOTORES
+
+def leer_baile(n):
+    d = hub.system.storage(BAILE_INICIO + (n - 1) * BAILE_HUECO, read=BAILE_HUECO)
+    nm = len(motores_baile())
+    if d[0] != MAGIA_BAILE or d[1] != nm or d[2] == 0:
+        return None                          # vacío, o grabado con otros motores
+    return d[3:3 + nm * d[2]], d[2]
+
+def grabar_baile(n):
+    """Graba los ángulos de ruedas y armas mientras se mueve el robot con la mano."""
+    global baile
+    baile = None
+    motores = motores_baile()
+    if not motores:
+        print("ERR este robot no tiene motores para bailar")
+        return
+    if db:
+        db.stop()                            # ruedas sueltas
+    for m in motores:
+        m.stop()
+    for s in (3, 2, 1):
+        hub.display.number(s); hub.speaker.beep(800, 100); wait(700)
+    hub.light.on(Color.RED)
+    hub.speaker.beep(1500, 200)
+    print("OK grabando baile", n, "(mueve el robot · FIN o botón Bluetooth para terminar)")
+    for m in motores:
+        m.stop()
+    maximo = (BAILE_HUECO - 3) // len(motores)
+    antes = [m.angle() for m in motores]
+    datos = bytearray()
+    reloj = StopWatch()
+    muestras = 0
+    texto = ""
+    while muestras < maximo:
+        if Button.BLUETOOTH in hub.buttons.pressed():
+            while Button.BLUETOOTH in hub.buttons.pressed():
+                wait(10)
+            break
+        fin = False
+        while teclado.poll(0):               # la app puede terminar con FIN
+            c = stdin.read(1)
+            if c in ("\r", "\n"):
+                fin = fin or texto.strip().upper() == "FIN"
+                texto = ""
+            elif len(texto) < 20:
+                texto += c
+        if fin:
+            break
+        if reloj.time() >= BAILE_PASO:
+            reloj.reset()
+            for i, m in enumerate(motores):
+                d = max(-127, min(127, m.angle() - antes[i]))
+                antes[i] += d
+                datos.append(d & 0xFF)
+            muestras += 1
+            hub.display.number(muestras * BAILE_PASO // 1000)
+        wait(5)
+    hub.system.storage(BAILE_INICIO + (n - 1) * BAILE_HUECO, write=bytes([MAGIA_BAILE, len(motores), muestras]) + bytes(datos))
+    hub.speaker.beep(2000, 150)
+    print("OK baile {} grabado: {} ms".format(n, muestras * BAILE_PASO))
+
+def baile_defecto(n):
+    """Baile de serie si no hay uno grabado: 1 = saludo de respeto y vuelta de 360°,
+    2 = tembleque de victoria. Devuelve (datos, muestras) como un baile grabado."""
+    nm = len(BAILE_MOTORES)
+    ruedas = 2 if db else 0
+    g = BAILE_GIRO                           # grados de rueda para que el robot dé una vuelta entera
+    w = g // 8                               # tembleque: 1/8 de vuelta a cada lado
+    a = BAILE_SALUDO                         # cuánto inclina el arma al saludar
+    if n == 1:
+        claves = [(0, 0, 0, 0), (5, 0, 0, a), (10, 0, 0, 0), (12, 0, 0, 0), (32, g, -g, 0), (35, g, -g, 0)]
+    else:
+        claves = [(0, 0, 0, 0), (3, -w, w, a), (6, w, -w, 0), (9, -w, w, a), (12, w, -w, 0), (15, 0, 0, a), (18, 0, 0, 0)]
+    if not ruedas:
+        claves = [(t, 0, 0, x) for t, _, _, x in claves]
+    antes = [0] * nm
+    datos = bytearray()
+    for i in range(claves[-1][0] + 1):
+        for k in range(len(claves) - 1):     # interpolación entre las dos claves que rodean la muestra i
+            c0, c1 = claves[k], claves[k + 1]
+            if c0[0] <= i <= c1[0]:
+                f = (i - c0[0]) / (c1[0] - c0[0])
+                pose = [int(round(c0[j] + (c1[j] - c0[j]) * f)) for j in (1, 2, 3)]
+                break
+        objetivo = [0] * nm
+        if ruedas:
+            objetivo[0], objetivo[1] = pose[0], pose[1]
+        if nm > ruedas:
+            objetivo[ruedas] = pose[2]       # solo el arma principal saluda
+        for k in range(nm):
+            d = max(-127, min(127, objetivo[k] - antes[k]))
+            antes[k] += d
+            datos.append(d & 0xFF)
+    return bytes(datos), claves[-1][0] + 1
+
+def bailar(n):
+    """Empieza a repetir un baile sin bloquear. Si no está grabado, no hace nada."""
+    global baile
+    b = leer_baile(n)
+    de_serie = b is None
+    if de_serie:
+        b = baile_defecto(n)                 # no hay baile grabado: el de serie
+    if db:
+        db.stop()
+    motores = motores_baile()
+    baile = {"datos": b[0], "n": b[1], "i": 0, "obj": [m.angle() for m in motores],
+             "inicio": [m.angle() for m in motores], "reloj": StopWatch()}
+    print("OK bailando {} {}{}".format(n, b[1] * BAILE_PASO, " de serie" if de_serie else ""))
+    return True
+
+def vigilar_baile():
+    """Se llama en cada vuelta. Devuelve True mientras baila (el bucle no conduce)."""
+    global baile
+    if baile is None:
+        return False
+    motores = motores_baile()
+    nm = len(motores)
+    while baile["i"] < baile["n"] and baile["reloj"].time() >= baile["i"] * BAILE_PASO:
+        base = baile["i"] * nm
+        for k, m in enumerate(motores):
+            d = baile["datos"][base + k]
+            baile["obj"][k] += d - 256 if d > 127 else d
+            m.track_target(baile["obj"][k])  # sigue el ángulo suavemente
+        baile["i"] += 1
+    if baile["i"] >= baile["n"] and baile["reloj"].time() >= baile["n"] * BAILE_PASO + 300:
+        parar_baile()
+        print("OK fin baile")
+    return baile is not None
+
+def parar_baile():
+    """Termina el baile: ruedas sueltas y armas de vuelta a donde estaban al empezar."""
+    global baile
+    if baile is None:
+        return
+    for k, m in enumerate(motores_baile()):
+        if k < 2 and db:
+            m.stop()
+        else:
+            m.run_target(300, baile["inicio"][k], wait=False)
+    baile = None
+
+def info_bailes():
+    partes = []
+    for n in (1, 2):
+        b = leer_baile(n)
+        partes.append("{}={}".format(n, b[1] * BAILE_PASO if b else 0))
+    print("OK bailes", " ".join(partes))
+
+# ==============================================================================
 # 🔄 BUCLE PRINCIPAL
 # ==============================================================================
 if MANDO.get("usar"):
@@ -532,6 +717,9 @@ velocidad = giro = 0
 
 while True:
     leer_consola()
+    if vigilar_baile():                      # bailando: nada de conducir ni de armas
+        wait(10)
+        continue
     for a in ACCIONES.values():
         a.vigilar()
 

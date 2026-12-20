@@ -433,3 +433,9 @@
     padding: 0 10px;
     font: 14px ui-monospace, monospace;
 }
+
+.col-bailes {
+    margin: 4px 0;
+    font-weight: 700;
+    color: var(--lima);
+}

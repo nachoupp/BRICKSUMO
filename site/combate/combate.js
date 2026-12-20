@@ -201,6 +201,17 @@ function alLinea(robot, linea) {
     consola(robot, linea);
     registrar(robot, linea);
     let m;
+    if ((m = linea.match(/^OK bailando (\d) (\d+)/))) {
+        robot.esperaBaile?.(Number(m[2]));
+        suceso(robot.id, m[1] === '1' ? 'baila su entrada' : 'baila su victoria');
+    } else if (/^OK sin baile/.test(linea) || /^ERR orden desconocida: BAILE/i.test(linea)) {
+        robot.esperaBaile?.(0);
+    } else if ((m = linea.match(/^OK bailes 1=(\d+) 2=(\d+)/))) {
+        const t = (ms) => (Number(ms) ? `grabado (${(Number(ms) / 1000).toFixed(1).replace('.', ',')} s)` : 'el de serie');
+        poner(robot, 'bailes', `Inicio: ${t(m[1])} · Victoria: ${t(m[2])}`);
+    } else if (/^OK baile \d grabado/.test(linea)) {
+        void mandar(robot, 'BAILES');
+    }
     if ((m = linea.match(/^OK ver (\S+) tipo=(\d)(?: nombre=(\S+))?/))) {
         const tipo = m[2] === '1' ? 'martillo' : m[2] === '2' ? 'elevador y pala' : `tipo ${m[2]}`;
         ponerLleva(robot, m[1] === 'libre' ? `robot libre · ${(m[3] ?? '').replace(/_/g, ' ')}` : `${m[1]} · ${tipo}`);
@@ -455,6 +466,7 @@ async function activarTelemetria(robot) {
     try {
         await mandar(robot, 'VER');                 // qué programa lleva el hub
         await mandar(robot, 'TEL ON');
+        await mandar(robot, 'BAILES');
         robot.telActivada = true;
         registrar(robot, 'VER y TEL ON enviados');
     } catch (e) {
@@ -773,13 +785,40 @@ function pintarCombate() {
     }
 }
 
-function hajime() {
+// Pide a cada robot conectado su baile (1 = inicio, 2 = victoria) y espera a saber cuánto dura.
+// Un robot sin ese baile grabado (o con un programa antiguo) responde enseguida y no baila.
+function pedirBaile(robot, n) {
+    if (!robot.session || !robot.enMarcha) return Promise.resolve(0);
+    return new Promise((resolver) => {
+        const fin = (ms) => {
+            robot.esperaBaile = null;
+            clearTimeout(t);
+            resolver(ms);
+        };
+        const t = setTimeout(() => fin(0), 1500);
+        robot.esperaBaile = fin;
+        void mandar(robot, `BAILE ${n}`);
+    });
+}
+
+async function hajime() {
     sonido.activar();
-    if (combate.estado === 'preparados') {
+    const desdeCero = combate.estado === 'preparados';
+    if (desdeCero) {
         combate.restante = tiempoInicial();
     }
     combate.estado = 'cuenta';
     pintarCombate();
+    if (desdeCero) {
+        // Presentación: los robots que tengan baile de inicio lo bailan antes de la cuenta atrás
+        const duraciones = await Promise.all(Object.values(robots).map((r) => pedirBaile(r, 1)));
+        const largo = Math.max(0, ...duraciones);
+        if (largo > 0) {
+            cartel('¡A BAILAR!', 'entrada de los luchadores', largo);
+            await new Promise((r) => setTimeout(r, largo + 500));
+        }
+        if (combate.estado !== 'cuenta') return; // el árbitro reinició mientras bailaban
+    }
     let n = 3;
     const paso = () => {
         if (n > 0) {
@@ -812,6 +851,9 @@ function terminar(motivo, ganador = null) {
     cartel(texto, motivo, 6000);
     suceso(null, `${texto} (${motivo})`);
     pintarCombate();
+    // El ganador baila su victoria si la tiene grabada
+    const quien = ganador ?? (azul > amarillo ? 'azul' : amarillo > azul ? 'amarillo' : null);
+    if (quien) setTimeout(() => void pedirBaile(robots[quien], 2), 1500);
 }
 
 function punto(id) {
