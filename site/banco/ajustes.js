@@ -107,8 +107,12 @@ export function crearAjustes({ enviar, sistema }) {
             cab.append(marca);
         }
         const ctrl = crear('div', 'aj-ctrl');
+        const fijo = a.min === a.max; // el programa no deja cambiarlo (por ejemplo los finales de movimiento de la pala)
         const opciones = etiquetasDeOpciones(a);
-        if (a.min === 0 && a.max === 1) {
+        if (fijo) {
+            const unidad = a.unidad === '-' ? '' : ` ${a.unidad}`;
+            ctrl.append(crear('span', 'aj-fijo', `🔒 ${a.valor}${unidad} · fijo, no se puede cambiar`));
+        } else if (a.min === 0 && a.max === 1) {
             const caja = crear('input');
             caja.type = 'checkbox';
             caja.checked = a.valor === 1;
