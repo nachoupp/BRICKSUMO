@@ -47,7 +47,6 @@ const MOVIMIENTOS = {
     der_atras: 'rueda derecha atrás',
 };
 const OTRAS = { marcha: 'cambiar de marcha', modo: 'cambiar de modo (manual / auto)', pitar: 'pitar', parar: 'parar todo', retroceder: 'retroceder un poco', girar: 'dar media vuelta', nada: 'nada' };
-const ICONO = { motor: '⚙️', distancia: '👁️', color: '🎨', fuerza: '✋', nada: '·' };
 const TIPO_TEXTO = { motor: 'motor', distancia: 'sensor de distancia', color: 'sensor de color', fuerza: 'sensor de fuerza', nada: 'vacío' };
 
 function h(etiqueta, props = {}, ...hijos) {
@@ -237,6 +236,8 @@ export function crearAsistente({ raiz, robots, subir, mandar, anadirPrograma, mo
     function selector(valor, opciones, alCambiar, etiqueta) {
         const s = h('select', { 'aria-label': etiqueta, onchange: (e) => alCambiar(e.target.value) });
         for (const [v, t] of opciones) s.append(h('option', { value: v }, t));
+        // una acción que ya no se ofrece (por ejemplo, avanzar en un robot sin ruedas) se sigue viendo
+        if (!opciones.some(([v]) => v === valor)) s.prepend(h('option', { value: valor }, etiquetaAccion(valor)));
         s.value = valor;
         return s;
     }
@@ -304,7 +305,7 @@ export function crearAsistente({ raiz, robots, subir, mandar, anadirPrograma, mo
         return [
             h('p', { class: 'as-ayuda' }, 'Ponle nombre a tu robot y hazle una foto desde arriba con la tablet. La foto sirve para marcar dónde está cada pieza (en el paso 3); no se guarda en ningún sitio.'),
             campo('Nombre del robot', entrada),
-            h('div', { class: 'fila' }, h('button', { type: 'button', onclick: () => archivo.click() }, foto ? '📷 Cambiar la foto' : '📷 Hacer o elegir foto'), archivo),
+            h('div', { class: 'fila' }, h('button', { type: 'button', onclick: () => archivo.click() }, foto ? 'Cambiar la foto' : 'Hacer o elegir foto'), archivo),
             foto ? fotoConMarcas() : null,
         ];
     }
@@ -335,7 +336,7 @@ export function crearAsistente({ raiz, robots, subir, mandar, anadirPrograma, mo
                 'tr',
                 {},
                 h('th', {}, p),
-                h('td', {}, `${ICONO[t]} `, selector(t, Object.entries(TIPO_TEXTO), (v) => {
+                h('td', {}, selector(t, Object.entries(TIPO_TEXTO), (v) => {
                     roles()[p].tipo = v;
                     roles()[p].rol = v === 'nada' ? 'nada' : v === 'motor' ? 'arma' : 'sensor';
                     if (v === 'motor' && !st.motores[p]) st.motores[p] = motorNuevo(p);
@@ -353,9 +354,9 @@ export function crearAsistente({ raiz, robots, subir, mandar, anadirPrograma, mo
                       { class: 'fila' },
                       h('span', {}, 'Usar la conexión:'),
                       ...conectados.map(([id]) =>
-                          h('button', { type: 'button', class: st.conexion === id ? '' : 'secundario', onclick: () => { st.conexion = id; pintar(); } }, id.toUpperCase()),
+                          h('button', { type: 'button', class: st.conexion === id ? '' : 'secundario', onclick: () => { st.conexion = id; pintar(); } }, id === 'azul' ? 'Azul' : 'Amarillo'),
                       ),
-                      h('button', { type: 'button', disabled: !st.conexion, onclick: escanear }, '🔍 Escanear el robot'),
+                      h('button', { type: 'button', disabled: !st.conexion, onclick: escanear }, 'Escanear el robot'),
                       h('button', { type: 'button', class: 'secundario', disabled: !st.conexion || !st.escaneado, onclick: () => void mandar(robotConexion(), 'CERO') }, 'Poner todo a 0'),
                   ),
             mensaje ? h('p', { class: 'as-estado' }, mensaje) : null,
@@ -388,13 +389,14 @@ export function crearAsistente({ raiz, robots, subir, mandar, anadirPrograma, mo
                 type: 'button',
                 class: 'secundario',
                 disabled: vivo[p] === undefined,
+                'data-ensenar': '',
                 title: 'Mueve el motor con la mano hasta la posición y pulsa',
                 onclick: () => {
                     st.motores[p][clave] = vivo[p];
                     pintar();
                 },
             },
-            `📍 ${texto}`,
+            `${texto}`,
         );
     }
 
@@ -441,12 +443,13 @@ export function crearAsistente({ raiz, robots, subir, mandar, anadirPrograma, mo
                         type: 'button',
                         class: 'secundario',
                         disabled: vivo[p] === undefined || vivo[p] === 0,
+                        'data-ensenar': '',
                         title: 'Gíralo un poco con la mano hacia donde tiene que ir y pulsa',
                         onclick: () => {
                             m.sentido = vivo[p] < 0 ? -1 : 1;
                             pintar();
                         },
-                    }, m.accion === 'atasco' ? '📍 Hacia aquí cierra' : '📍 Hacia aquí gira'),
+                    }, m.accion === 'atasco' ? 'Hacia aquí cierra' : 'Hacia aquí gira'),
                     campo('Sentido', selector(String(m.sentido), [['1', 'positivo (+)'], ['-1', 'negativo (−)']], (v) => cambiarYpintar('sentido')(Number(v)), 'Sentido')),
                 ),
             );
@@ -482,12 +485,12 @@ export function crearAsistente({ raiz, robots, subir, mandar, anadirPrograma, mo
             return h(
                 'section',
                 { class: 'as-puerto' },
-                h('h3', {}, `${ICONO[t]} Puerto ${p}`, foto ? h('button', { type: 'button', class: 'secundario as-mini', onclick: () => { marcando = `${p} · ${etiqueta}`; pintar(); } }, '📍 Marcar en la foto') : null),
+                h('h3', {}, `Puerto ${p}`, foto ? h('button', { type: 'button', class: 'secundario as-mini', onclick: () => { marcando = `${p} · ${etiqueta}`; pintar(); } }, 'Marcar en la foto') : null),
                 ...cuerpo,
             );
         });
         return [
-            h('p', { class: 'as-ayuda' }, 'Di para qué sirve cada cosa. En las armas, mueve el motor con la mano hasta cada posición y pulsa el botón 📍: la app apunta el ángulo exacto.'),
+            h('p', { class: 'as-ayuda' }, 'Di para qué sirve cada cosa. En las armas, mueve el motor con la mano hasta cada posición y pulsa su botón: la app apunta el ángulo exacto.'),
             foto ? fotoConMarcas() : null,
             h('div', { class: 'as-puertos' }, ...tarjetas),
         ];
@@ -602,7 +605,7 @@ export function crearAsistente({ raiz, robots, subir, mandar, anadirPrograma, mo
                 h('span', {}, 'entonces'),
                 selector(r.hacer, opcionesAccion(false), (v) => { r.hacer = v; }, `Regla ${i + 1}: entonces`),
                 selector(r.cuando, [['siempre', 'siempre'], ['auto', 'solo en modo auto']], (v) => { r.cuando = v; }, `Regla ${i + 1}: en qué modo`),
-                h('button', { type: 'button', class: 'secundario as-mini', 'aria-label': `Quitar la regla ${i + 1}`, onclick: () => { st.reglas.splice(i, 1); pintar(); } }, '✕'),
+                h('button', { type: 'button', class: 'secundario as-mini', 'aria-label': `Quitar la regla ${i + 1}`, onclick: () => { st.reglas.splice(i, 1); pintar(); } }, 'Quitar'),
             ),
         );
         return [
@@ -615,7 +618,7 @@ export function crearAsistente({ raiz, robots, subir, mandar, anadirPrograma, mo
                     st.reglas.push({ si: hayDist ? 'cerca' : 'volcado', valor: 150, hacer: armas()[0] ? `m:${armas()[0]}` : 'pitar', cuando: 'siempre' });
                     pintar();
                 },
-            }, '＋ Añadir regla'),
+            }, 'Añadir regla'),
             h('h3', {}, 'Modo automático'),
             hayDist && tieneRuedas
                 ? h('label', { class: 'as-check' }, h('input', { type: 'checkbox', checked: st.auto.buscar, onchange: (e) => { st.auto.buscar = e.target.checked; } }), 'En modo auto, gira buscando y va a por lo que ve')
@@ -631,7 +634,7 @@ export function crearAsistente({ raiz, robots, subir, mandar, anadirPrograma, mo
         const ficha = h(
             'div',
             { class: 'as-resumen', id: 'ficha-robot' },
-            h('h3', {}, `🤖 ${cfg.nombre}`),
+            h('h3', {}, `${cfg.nombre}`),
             foto ? fotoConMarcas() : null,
             h('ul', {},
                 cfg.ruedas ? h('li', {}, `Ruedas: izquierda ${cfg.ruedas.izq}, derecha ${cfg.ruedas.der} · ${cfg.ruedas.diametro} mm · ${cfg.ruedas.eje} mm de ancho`) : h('li', {}, 'Sin ruedas'),
@@ -659,9 +662,9 @@ export function crearAsistente({ raiz, robots, subir, mandar, anadirPrograma, mo
             h(
                 'div',
                 { class: 'fila' },
-                h('button', { type: 'button', class: 'as-principal', disabled: !generado, onclick: () => { anadirPrograma(generado.nombre, generado.texto); mensaje = `${generado.nombre} añadido a Programas: envíalo a un robot desde ahí.`; pintar(); } }, '➕ Añadir a Programas'),
-                h('button', { type: 'button', class: 'secundario', disabled: !generado, onclick: () => descargar(generado.nombre, generado.texto) }, '💾 Guardar en el ordenador'),
-                h('button', { type: 'button', class: 'secundario', onclick: () => window.print() }, '🖨 Imprimir ficha'),
+                h('button', { type: 'button', class: 'principal', disabled: !generado, onclick: () => { anadirPrograma(generado.nombre, generado.texto); mensaje = `${generado.nombre} añadido a Programas: envíalo a un robot desde ahí.`; pintar(); } }, 'Añadir a Programas'),
+                h('button', { type: 'button', class: 'secundario', disabled: !generado, onclick: () => descargar(generado.nombre, generado.texto) }, 'Descargar'),
+                h('button', { type: 'button', class: 'secundario', onclick: () => window.print() }, 'Imprimir ficha'),
             ),
             mensaje ? h('p', { class: 'as-estado' }, mensaje) : null,
             generado ? h('details', { class: 'as-codigo' }, h('summary', {}, `Ver el código (${generado.texto.split('\n').length} líneas)`), h('pre', {}, generado.texto)) : null,
@@ -681,16 +684,16 @@ export function crearAsistente({ raiz, robots, subir, mandar, anadirPrograma, mo
         const nav = h(
             'ol',
             { class: 'as-pasos' },
-            ...PASOS.map((t, i) => h('li', {}, h('button', { type: 'button', class: i === paso ? 'actual' : '', 'aria-current': i === paso ? 'step' : null, onclick: () => ir(i) }, `${i + 1} · ${t}`))),
+            ...PASOS.map((t, i) => h('li', {}, h('button', { type: 'button', class: i === paso ? 'actual' : '', 'aria-current': i === paso ? 'step' : null, onclick: () => ir(i) }, `${i + 1}. ${t}`))),
         );
         const pie = h(
             'div',
             { class: 'as-pie' },
-            h('button', { type: 'button', class: 'secundario', onclick: () => (paso === 0 ? cerrar() : ir(paso - 1)) }, paso === 0 ? '✕ Salir del asistente' : '← Anterior'),
-            paso < PASOS.length - 1 ? h('button', { type: 'button', onclick: () => ir(paso + 1) }, 'Siguiente →') : h('button', { type: 'button', class: 'secundario', onclick: cerrar }, 'Terminar'),
+            h('button', { type: 'button', class: 'secundario', onclick: () => (paso === 0 ? cerrar() : ir(paso - 1)) }, paso === 0 ? 'Salir del asistente' : 'Anterior'),
+            paso < PASOS.length - 1 ? h('button', { type: 'button', class: 'principal', onclick: () => ir(paso + 1) }, 'Siguiente') : h('button', { type: 'button', class: 'secundario', onclick: cerrar }, 'Terminar'),
         );
         raiz.replaceChildren(
-            h('div', { class: 'as-cab' }, h('h2', {}, '＋ NUEVO ROBOT'), h('button', { type: 'button', class: 'secundario as-mini', onclick: cerrar }, '✕ Cerrar')),
+            h('div', { class: 'as-cab' }, h('h2', {}, 'Crear robot nuevo'), h('button', { type: 'button', class: 'secundario as-mini', onclick: cerrar }, 'Cerrar')),
             nav,
             h('div', { class: 'as-cuerpo' }, ...DIBUJAR[paso]().filter(Boolean)),
             pie,
@@ -716,9 +719,9 @@ export function crearAsistente({ raiz, robots, subir, mandar, anadirPrograma, mo
             const sufijo = k === 'dist' ? ' mm' : k === 'luz' ? ' %' : k === 'fuerza' ? '' : '°';
             el.textContent = vivo[k] === undefined ? '—' : `${vivo[k]}${sufijo}`;
         }
-        // los botones 📍 se activan en cuanto llegan ángulos
+        // los botones se activan en cuanto llegan ángulos
         for (const b of raiz.querySelectorAll('.as-ensenar button[disabled], .as-cuerpo button[disabled]')) {
-            if (b.textContent.startsWith('📍') || b.textContent === 'Empezar') b.disabled = false;
+            if (b.dataset.ensenar !== undefined || b.textContent === 'Empezar') b.disabled = false;
         }
     }
 

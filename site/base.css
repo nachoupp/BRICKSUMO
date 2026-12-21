@@ -1,0 +1,564 @@
+/* Base de BRICKSUMO: colores, letras, botones y ventanas.
+   La idea: dos robots, dos mitades de color LEGO. Lo demás es gris de placa base y tinta. */
+
+@font-face {
+    font-family: 'Dela Gothic One';
+    src: url('./fuentes/dela-gothic-latin.woff2') format('woff2');
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Dela Gothic One';
+    src: url('./fuentes/dela-gothic-kanji.woff2') format('woff2');
+    unicode-range: U+4E00-9FFF;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'M PLUS 2';
+    src: url('./fuentes/m-plus-2-latin.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+:root {
+    --tinta: #14203a;
+    --tinta-2: #1f2f52;
+    --gris: #dde3e9;
+    --gris-2: #c3ccd6;
+    --linea: #aab6c3;
+    --hoja: #fff;
+    --suave: #4c5b75;
+    --azul: #1257c9;
+    --azul-osc: #0b3d92;
+    --amarillo: #ffc917;
+    --amarillo-osc: #c98f00;
+    --rojo: #d9281e;
+    --rojo-osc: #97150e;
+    --verde: #16804a;
+    --led: #54e08a;
+
+    --rotulo: 'Dela Gothic One', 'Arial Black', sans-serif;
+    --texto: 'M PLUS 2', system-ui, sans-serif;
+    --codigo: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+    --canto: 6px;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--gris);
+    color: var(--tinta);
+    font: 500 16px/1.45 var(--texto);
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+dl,
+dd,
+ul,
+ol {
+    margin: 0;
+}
+
+a {
+    color: var(--azul);
+    text-underline-offset: 3px;
+}
+
+:focus-visible {
+    outline: 3px solid var(--tinta);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px #fff;
+}
+
+.solo-lectores {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.app.en-taller .solo-dojo,
+.app.en-dojo .solo-taller {
+    display: none;
+}
+
+/* ---------- Botones: ladrillos. El canto de abajo se hunde al pulsar. ---------- */
+button {
+    --cara: var(--hoja);
+    --lado: var(--linea);
+    min-height: 44px;
+    padding: 6px 16px 8px;
+    border: 0;
+    border-radius: var(--canto);
+    background: var(--cara);
+    box-shadow:
+        inset 0 0 0 1px var(--lado),
+        inset 0 -4px 0 var(--lado);
+    color: var(--tinta);
+    font: 700 15px/1.2 var(--texto);
+    cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+    filter: brightness(0.96);
+}
+
+button:active:not(:disabled) {
+    padding-block: 8px 6px;
+    box-shadow:
+        inset 0 0 0 1px var(--lado),
+        inset 0 2px 0 var(--lado);
+}
+
+button:disabled {
+    cursor: not-allowed;
+    color: #75829a;
+    --cara: #eef1f4;
+    --lado: #d2d9e1;
+}
+
+button.principal:not(:disabled) {
+    --cara: var(--tinta);
+    --lado: #050b19;
+    color: #fff;
+}
+
+button.principal:hover:not(:disabled) {
+    filter: brightness(1.2);
+}
+
+button.secundario {
+    font-weight: 600;
+}
+
+button[aria-pressed='true']:not(:disabled) {
+    --cara: var(--tinta);
+    --lado: #050b19;
+    color: #fff;
+}
+
+button.enlace {
+    min-height: 40px;
+    padding: 0 8px;
+    background: none;
+    box-shadow: none;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--linea);
+    text-underline-offset: 4px;
+}
+
+button.enlace:hover {
+    text-decoration-color: currentcolor;
+}
+
+button.icono {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    color: inherit;
+}
+
+button.icono svg {
+    width: 24px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+input[type='text'],
+input[type='number'],
+select,
+textarea {
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #8492a5;
+    border-radius: var(--canto);
+    background-color: #fff;
+    color: var(--tinta);
+    font: 600 15px var(--texto);
+}
+
+::placeholder {
+    color: #67758c;
+    font-weight: 500;
+}
+
+input[type='checkbox'] {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--tinta);
+}
+
+.fila {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.nota {
+    color: var(--suave);
+    font-size: 14px;
+    max-width: 68ch;
+}
+
+kbd {
+    display: inline-block;
+    min-width: 22px;
+    margin-right: 3px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 1px currentcolor;
+    font: 600 12px/1.4 var(--texto);
+    text-align: center;
+}
+
+/* ---------- Barra ---------- */
+.barra {
+    display: flex;
+    align-items: center;
+    gap: 8px 24px;
+    height: 52px;
+    padding: 0 20px;
+    background: var(--tinta);
+    color: #fff;
+}
+
+.marca {
+    color: inherit;
+    font: 400 18px/1 var(--rotulo);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.marca span {
+    margin-right: 8px;
+    color: var(--amarillo);
+}
+
+.pantallas {
+    display: flex;
+    align-self: stretch;
+}
+
+.pantalla {
+    display: grid;
+    place-items: center;
+    padding: 0 20px;
+    color: #c9d3e6;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.pantalla:hover {
+    color: #fff;
+}
+
+.pantalla.activa {
+    background: var(--gris);
+    color: var(--tinta);
+}
+
+.en-dojo .pantalla.activa {
+    background: #fff;
+}
+
+.barra-der {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+}
+
+.barra :focus-visible {
+    outline-color: var(--amarillo);
+    outline-offset: -4px;
+    box-shadow: none;
+}
+
+.interruptor {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.interruptor input {
+    appearance: none;
+    width: 34px;
+    height: 20px;
+    margin: 0;
+    border-radius: 10px;
+    background: radial-gradient(circle at 10px 50%, #fff 6.5px, transparent 7px) #56668a;
+    cursor: pointer;
+}
+
+.interruptor input:checked {
+    background: radial-gradient(circle at 24px 50%, var(--tinta) 6.5px, transparent 7px) var(--amarillo);
+}
+
+.aviso {
+    padding: 10px 20px;
+    background: var(--rojo);
+    color: #fff;
+    font-weight: 600;
+}
+
+/* ---------- Placas: las dos mitades ---------- */
+.placas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+}
+
+.placa {
+    display: flex;
+    align-items: center;
+    gap: 6px 24px;
+    min-width: 0;
+    padding: 10px 20px;
+}
+
+.placa.azul {
+    --campo: var(--azul);
+    background: var(--azul);
+    color: #fff;
+}
+
+.placa.amarillo {
+    --campo: var(--amarillo);
+    background: var(--amarillo);
+}
+
+.placa-quien {
+    flex: 1;
+    min-width: 0;
+}
+
+.nombre {
+    font: 400 24px/1.15 var(--rotulo);
+}
+
+.placa-estado {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 14px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.placa-aviso:empty,
+.placa-lleva:empty {
+    display: none;
+}
+
+.placa-aviso {
+    width: fit-content;
+    margin-top: 6px;
+    padding: 5px 10px;
+    border-radius: 4px;
+    background: var(--tinta);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.placa-modo {
+    display: none;
+    gap: 18px;
+}
+
+.placa.en-marcha .placa-modo {
+    display: flex;
+}
+
+.placa-modo dt {
+    font-size: 12px;
+    line-height: 1.2;
+}
+
+.placa-modo dd {
+    font-weight: 800;
+}
+
+.placa-modo dd::first-letter {
+    text-transform: uppercase;
+}
+
+.placa-botones {
+    display: flex;
+    gap: 8px;
+}
+
+.placa .btn-conectar:not(.sobre-color) {
+    --lado: rgb(20 32 58 / 35%);
+}
+
+button.sobre-color:not(:disabled) {
+    background: transparent;
+    box-shadow: inset 0 0 0 2px currentcolor;
+    color: inherit;
+}
+
+/* ---------- Ventanas ---------- */
+.ventana {
+    width: min(480px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    padding: 24px;
+    border: 0;
+    border-top: 10px solid var(--tinta);
+    border-radius: var(--canto);
+    background: #fff;
+    color: var(--tinta);
+}
+
+.ventana::backdrop {
+    background: rgb(20 32 58 / 70%);
+}
+
+.ventana h2 {
+    font: 400 22px/1.2 var(--rotulo);
+}
+
+.ventana > * + *,
+.ventana form > * + * {
+    margin-top: 14px;
+}
+
+.ventana input[type='text'] {
+    width: 100%;
+}
+
+.ventana-pie {
+    justify-content: flex-end;
+}
+
+.config-datos div {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--gris-2);
+}
+
+.config-datos dd {
+    font-weight: 700;
+}
+
+.editor {
+    width: min(1000px, calc(100vw - 32px));
+}
+
+.editor textarea {
+    width: 100%;
+    height: min(62dvh, 640px);
+    padding: 12px;
+    resize: vertical;
+    font: 13px/1.55 var(--codigo);
+    tab-size: 4;
+}
+
+@media (max-width: 1050px) {
+    .placa {
+        flex-wrap: wrap;
+    }
+
+    .placa-quien {
+        flex: 1 1 100%;
+    }
+
+    .placa-botones {
+        margin-left: auto;
+    }
+}
+
+@media (max-width: 720px) {
+    .barra {
+        gap: 0 12px;
+        padding: 0 8px 0 12px;
+    }
+
+    .marca {
+        font-size: 0;
+    }
+
+    .marca span {
+        margin: 0;
+        font-size: 20px;
+    }
+
+    .pantalla {
+        padding: 0 14px;
+    }
+
+    .interruptor span {
+        font-size: 12px;
+    }
+
+    .interruptor {
+        flex-direction: column;
+        gap: 0;
+        justify-content: center;
+        padding: 0 4px;
+    }
+
+    #pantalla-completa {
+        display: none;
+    }
+
+    .placa {
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: space-between;
+        padding: 10px 12px;
+    }
+
+    .placa-quien {
+        flex: 1;
+    }
+
+    .placa-botones {
+        flex-direction: column;
+        margin-left: 0;
+    }
+
+    .nombre {
+        font-size: 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

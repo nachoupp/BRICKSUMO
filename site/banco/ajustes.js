@@ -4,6 +4,8 @@
 // ajuste nuevo aparece solo. Mover un control manda SET al robot; no guarda nada
 // en el navegador. Hay uno por robot: cada columna del Taller tiene el suyo.
 
+import { preguntar } from '../dialogo.js';
+
 // Grupos de la pantalla: gana el primero que encaje con el nombre.
 const GRUPOS = [
     ['Robot', /^TIPO_DE_BOT$/],
@@ -75,15 +77,16 @@ export function crearAjustes({ raiz, robot, enviar, sistema }) {
 
     function pintarEstado() {
         estado.textContent = mensaje;
+        raiz.classList.toggle('sin-guardar', sinGuardar && ajustes.length > 0);
         const marca = $('guardado');
         if (ajustes.length === 0) {
             marca.textContent = '';
             marca.className = 'aj-guardado';
         } else if (sinGuardar) {
-            marca.textContent = '● Cambios sin guardar: se pierden al apagar el robot';
+            marca.textContent = 'Cambios sin guardar: se pierden al apagar el robot';
             marca.className = 'aj-guardado pendiente';
         } else {
-            marca.textContent = '✓ Todo guardado en el robot';
+            marca.textContent = 'Todo guardado en el robot';
             marca.className = 'aj-guardado ok';
         }
     }
@@ -92,7 +95,7 @@ export function crearAjustes({ raiz, robot, enviar, sistema }) {
         ultimoAuto = performance.now();
         if (!programaCorriendo && performance.now() - ultimoAviso > 3000) {
             ultimoAviso = performance.now();
-            sistema('El programa no está en marcha: el robot no recibe los ajustes. Envía sumo_master_v2.py.');
+            sistema('El programa no está en marcha: el robot no recibe los ajustes. Pulsa «Arrancar» o envíale un programa.');
         }
         return enviar(texto);
     }
@@ -116,7 +119,8 @@ export function crearAjustes({ raiz, robot, enviar, sistema }) {
         const dueno = robotDelArma(a.nombre);
         if (dueno) div.classList.add(`aj-${dueno}`);
         const cab = crear('div', 'aj-cab');
-        cab.append(crear('strong', '', a.nombre), crear('span', 'aj-texto', a.texto));
+        const texto = a.texto.charAt(0).toUpperCase() + a.texto.slice(1);
+        cab.append(crear('span', 'aj-texto', texto), crear('code', '', a.nombre));
         if (a.reinicio) {
             const marca = crear('span', 'aj-reinicio', 'al reiniciar');
             marca.title = 'Se aplica al volver a ejecutar el programa: pulsa «Guardar en el robot» y reinícialo.';
@@ -127,7 +131,7 @@ export function crearAjustes({ raiz, robot, enviar, sistema }) {
         const opciones = etiquetasDeOpciones(a);
         if (fijo) {
             const unidad = a.unidad === '-' ? '' : ` ${a.unidad}`;
-            ctrl.append(crear('span', 'aj-fijo', `🔒 ${a.valor}${unidad} · fijo, no se puede cambiar`));
+            ctrl.append(crear('span', 'aj-fijo', `${a.valor}${unidad}, fijo en el programa`));
         } else if (a.min === 0 && a.max === 1) {
             const caja = crear('input');
             caja.type = 'checkbox';
@@ -135,12 +139,13 @@ export function crearAjustes({ raiz, robot, enviar, sistema }) {
             caja.setAttribute('aria-label', a.nombre);
             caja.addEventListener('change', () => programar(a.nombre, caja.checked ? 1 : 0));
             const etiqueta = crear('label', 'aj-sw');
-            etiqueta.append(caja, ' activado');
+            etiqueta.append(caja, crear('span', '', caja.checked ? 'Sí' : 'No'));
+            caja.addEventListener('change', () => { etiqueta.lastChild.textContent = caja.checked ? 'Sí' : 'No'; });
             ctrl.append(etiqueta);
         } else if (opciones !== null) {
             const sel = crear('select');
             sel.setAttribute('aria-label', a.nombre);
-            for (const [n, texto] of opciones) sel.append(new Option(`${n} · ${texto}`, String(n)));
+            for (const [n, texto] of opciones) sel.append(new Option(texto.charAt(0).toUpperCase() + texto.slice(1), String(n)));
             sel.value = String(a.valor);
             sel.addEventListener('change', () => programar(a.nombre, Number(sel.value)));
             ctrl.append(sel);
@@ -158,7 +163,10 @@ export function crearAjustes({ raiz, robot, enviar, sistema }) {
             num.max = String(a.max);
             num.value = String(a.valor);
             num.setAttribute('aria-label', `${a.nombre} (número)`);
+            const relleno = () => rango.style.setProperty('--lleno', `${((Number(rango.value) - a.min) / (a.max - a.min)) * 100}%`);
+            relleno();
             rango.addEventListener('input', () => {
+                relleno();
                 num.value = rango.value;
                 programar(a.nombre, Number(rango.value));
             });
@@ -166,6 +174,7 @@ export function crearAjustes({ raiz, robot, enviar, sistema }) {
                 const v = Math.min(a.max, Math.max(a.min, Math.round(Number(num.value) || a.min)));
                 num.value = String(v);
                 rango.value = String(v);
+                relleno();
                 programar(a.nombre, v);
             });
             const unidad = a.unidad === '-' ? '' : a.unidad;
@@ -179,6 +188,12 @@ export function crearAjustes({ raiz, robot, enviar, sistema }) {
         }
         div.append(cab, ctrl);
         return div;
+    }
+
+    function sumario(titulo, n) {
+        const s = crear('summary', '', titulo);
+        s.append(crear('span', 'aj-cuantos', String(n)));
+        return s;
     }
 
     function pintar() {
@@ -207,8 +222,8 @@ export function crearAjustes({ raiz, robot, enviar, sistema }) {
                 const hijos = [];
                 if (titulo === 'Armas') {
                     const bloques = [
-                        ['amarillo', 'AMARILLO · MARTILLO'],
-                        ['azul', 'AZUL · ELEVADOR Y PALA'],
+                        ['amarillo', 'Martillo'],
+                        ['azul', 'Elevador y pala'],
                         [null, 'Comunes'],
                     ].filter(([dueno]) => !robot || dueno === null || dueno === robot);
                     for (const [dueno, rotulo] of bloques) {
@@ -219,7 +234,7 @@ export function crearAjustes({ raiz, robot, enviar, sistema }) {
                 } else {
                     hijos.push(...items.map(control));
                 }
-                det.append(crear('summary', '', `${titulo} (${items.length})`), ...hijos);
+                det.append(sumario(titulo, items.length), ...hijos);
                 return det;
             }),
         );
@@ -234,7 +249,7 @@ export function crearAjustes({ raiz, robot, enviar, sistema }) {
         temporizadorDesc = window.setTimeout(() => {
             if (recibiendo === null) return;
             recibiendo = null;
-            mensaje = 'El programa no respondió a DESC. ¿Está en marcha sumo_master_v2.py?';
+            mensaje = 'El programa no contesta. Comprueba que está en marcha y pulsa «Leer del robot».';
             pintarEstado();
         }, 3500);
         void orden('DESC');
@@ -306,8 +321,8 @@ export function crearAjustes({ raiz, robot, enviar, sistema }) {
         void orden('LOAD');
         leer();
     });
-    $('reset').addEventListener('click', () => {
-        if (!window.confirm('¿Volver a los valores de fábrica del programa? Lo que tengas sin guardar se pierde.')) return;
+    $('reset').addEventListener('click', async () => {
+        if (!(await preguntar({ titulo: '¿Volver a los valores de fábrica?', texto: 'Se pierden los cambios que no hayas guardado en el robot.', aceptar: 'Volver a los de fábrica' }))) return;
         void orden('RESET');
         sinGuardar = true;
         leer();
