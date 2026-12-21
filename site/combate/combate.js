@@ -1151,6 +1151,7 @@ function mostrarVista() {
     $('vista-dojo').hidden = vista !== 'dojo';
     document.querySelector('.app').classList.toggle('en-taller', vista === 'taller');
     escena?.mover($(`escenario-${vista}`));
+    mostrarTatami();
     document.querySelector('.app').classList.toggle('en-dojo', vista === 'dojo');
     for (const a of document.querySelectorAll('.pantalla')) {
         const activa = a.dataset.vista === vista;
@@ -1159,6 +1160,13 @@ function mostrarVista() {
         else a.removeAttribute('aria-current');
     }
 }
+// El tatami del Dojo empieza oculto: el hub aún no sabe dónde está el robot y el dibujo no enseña su posición real.
+function mostrarTatami() {
+    const visible = $('ver-tatami').checked;
+    $('vista-dojo').classList.toggle('sin-tatami', !visible);
+    escena?.ver(vista === 'taller' || visible);
+}
+$('ver-tatami').addEventListener('change', mostrarTatami);
 window.addEventListener('hashchange', mostrarVista);
 // Recargar o cerrar la página corta el Bluetooth: se avisa si hay algún robot conectado.
 window.addEventListener('beforeunload', (e) => {

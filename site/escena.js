@@ -301,7 +301,7 @@ export function crearEscena() {
     let antes = 0;
     const quieto = window.matchMedia('(prefers-reduced-motion: reduce)');
     pintor.setAnimationLoop((ms) => {
-        if (!ancho || !alto || document.hidden) return;
+        if (!ancho || !alto || lienzo.hidden || document.hidden) return;
         const dt = Math.min(0.05, (ms - antes) / 1000);
         antes = ms;
         const t = ms / 1000;
@@ -323,6 +323,10 @@ export function crearEscena() {
             contenedor.prepend(lienzo);
             vigia.observe(contenedor);
             medir();
+        },
+        /** Oculto no se dibuja: tampoco gasta gráficos. */
+        ver(visible) {
+            lienzo.hidden = !visible;
         },
         robot: (id, datos) => robots[id].poner(datos),
         ondas: (id, n) => robots[id].verOndas(n),

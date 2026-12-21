@@ -633,6 +633,91 @@
     }
 }
 
+/* ---------- Sin tatami: el sitio es para el marcador, el tiempo, el aura y el combo ---------- */
+.sin-tatami .crono {
+    position: static;
+}
+
+.sin-tatami .escenario {
+    display: grid;
+    place-items: center;
+    padding-bottom: 78px;
+}
+
+.sin-tatami .aura-cab b {
+    font-size: clamp(34px, 6dvh, 64px);
+    line-height: 1;
+}
+
+.sin-tatami .aura-col {
+    height: clamp(24px, 4.2dvh, 46px);
+    margin-top: 8px;
+}
+
+@media (min-width: 1051px) {
+    .sin-tatami .campo {
+        grid-template-columns: minmax(0, 1.2fr) minmax(370px, 1fr) minmax(0, 1.2fr);
+    }
+
+    .sin-tatami .cifra {
+        font-size: clamp(110px, 24dvh, 280px);
+    }
+
+    .sin-tatami #reloj {
+        font-size: clamp(110px, min(24dvh, 13vw), 250px);
+    }
+
+    /* La columna central es más estrecha: las opciones van en dos filas */
+    .sin-tatami .reglas-combate {
+        width: 100%;
+    }
+
+    .sin-tatami .opciones {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        width: 100%;
+    }
+
+    .sin-tatami .opciones legend {
+        display: none;
+    }
+
+    .sin-tatami .opciones label {
+        grid-column: span 2;
+        margin: 0 -1px -1px 0;
+    }
+
+    .sin-tatami .opciones label:nth-of-type(n + 4) {
+        grid-column: span 3;
+    }
+
+    .sin-tatami .opciones span {
+        min-height: 40px;
+    }
+
+    .sin-tatami .orbe,
+    .sin-tatami .orbes.muchas .orbe {
+        width: 46px;
+        height: 46px;
+        font-size: 20px;
+    }
+}
+
+@media (max-width: 1050px) {
+    .dojo.sin-tatami .escenario {
+        height: auto;
+        min-height: 0;
+        padding-block: 14px 92px;
+    }
+}
+
+/* En móvil no caben la marca y los tres interruptores del Dojo */
+@media (max-width: 430px) {
+    .en-dojo .marca {
+        display: none;
+    }
+}
+
 /* ---------- Crónica (debajo de la pantalla) ---------- */
 .cronica {
     display: grid;
