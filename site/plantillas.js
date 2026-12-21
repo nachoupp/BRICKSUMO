@@ -50,13 +50,13 @@ const mando = (id) => `
             <div><dt>Avance</dt><dd data-m="avance">0 %</dd></div>
             <div><dt>Giro</dt><dd data-m="giro">0 %</dd></div>
         </dl>
-        <button type="button" class="golpe solo-sumo" data-mando="B1" disabled>Golpe</button>
+        <button type="button" class="golpe redondo solo-sumo" data-mando="B1" disabled>Golpe</button>
         <div class="fila trio solo-sumo">
             <button type="button" class="secundario" data-mando="B4" disabled>Marcha</button>
             <button type="button" class="secundario" data-mando="B3" disabled>Especial</button>
             <button type="button" class="secundario" data-mando="B2" disabled>Modo</button>
         </div>
-        <button type="button" class="golpe solo-eq" data-mando="B2" disabled>Levantarse o sentarse</button>
+        <button type="button" class="golpe redondo solo-eq" data-mando="B2" disabled>Arriba o abajo</button>
         <button type="button" class="secundario solo-eq" data-mando="B3" disabled>Turbo</button>
     </div>
 </div>

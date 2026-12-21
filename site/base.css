@@ -1,9 +1,11 @@
-/* Base de BRICKSUMO: colores, letras, botones y ventanas.
-   La idea: dos robots, dos mitades de color LEGO. Lo demás es gris de placa base y tinta. */
+/* Base de BRICKSUMO: colores, letra, botones y ventanas.
+   La idea: una sala de control simétrica. Negro, hueso y un solo rojo, que siempre quiere decir
+   «en marcha» o «esto mueve el robot». El azul y el ámbar solo dicen de qué robot se habla. */
 
 @font-face {
-    font-family: 'Dela Gothic One';
-    src: url('./fuentes/dela-gothic-latin.woff2') format('woff2');
+    font-family: 'Jost';
+    src: url('./fuentes/jost-latin.woff2') format('woff2');
+    font-weight: 100 900;
     font-display: swap;
 }
 @font-face {
@@ -12,34 +14,24 @@
     unicode-range: U+4E00-9FFF;
     font-display: swap;
 }
-@font-face {
-    font-family: 'M PLUS 2';
-    src: url('./fuentes/m-plus-2-latin.woff2') format('woff2');
-    font-weight: 100 900;
-    font-display: swap;
-}
 
 :root {
-    --tinta: #14203a;
-    --tinta-2: #1f2f52;
-    --gris: #dde3e9;
-    --gris-2: #c3ccd6;
-    --linea: #aab6c3;
-    --hoja: #fff;
-    --suave: #4c5b75;
-    --azul: #1257c9;
-    --azul-osc: #0b3d92;
-    --amarillo: #ffc917;
-    --amarillo-osc: #c98f00;
-    --rojo: #d9281e;
-    --rojo-osc: #97150e;
-    --verde: #16804a;
-    --led: #54e08a;
+    color-scheme: dark;
+    --negro: #050505;
+    --panel: #121214;
+    --pieza: #1d1d20;
+    --linea: #34343a;
+    --linea-2: #5b5b62;
+    --hueso: #ebebe6;
+    --suave: #a9a9ae;
+    --rojo: #e60000;
+    --rojo-claro: #ff6a5c;
+    --azul: #2f7fe0;
+    --azul-claro: #7db4f5;
+    --ambar: #eda900;
 
-    --rotulo: 'Dela Gothic One', 'Arial Black', sans-serif;
-    --texto: 'M PLUS 2', system-ui, sans-serif;
+    --letra: 'Jost', 'Dela Gothic One', 'Futura', 'Century Gothic', system-ui, sans-serif;
     --codigo: ui-monospace, 'Cascadia Mono', Consolas, monospace;
-    --canto: 6px;
 }
 
 *,
@@ -59,9 +51,9 @@ html {
 body {
     margin: 0;
     min-height: 100dvh;
-    background: var(--gris);
-    color: var(--tinta);
-    font: 500 16px/1.45 var(--texto);
+    background: var(--negro);
+    color: var(--hueso);
+    font: 450 17px/1.4 var(--letra);
 }
 
 h1,
@@ -77,14 +69,13 @@ ol {
 }
 
 a {
-    color: var(--azul);
-    text-underline-offset: 3px;
+    color: inherit;
+    text-underline-offset: 4px;
 }
 
 :focus-visible {
-    outline: 3px solid var(--tinta);
-    outline-offset: 2px;
-    box-shadow: 0 0 0 2px #fff;
+    outline: 3px solid #fff;
+    outline-offset: 3px;
 }
 
 .solo-lectores {
@@ -100,70 +91,66 @@ a {
     display: none;
 }
 
-/* ---------- Botones: ladrillos. El canto de abajo se hunde al pulsar. ---------- */
+.azul {
+    --robot: var(--azul);
+    --robot-claro: var(--azul-claro);
+}
+
+.amarillo {
+    --robot: var(--ambar);
+    --robot-claro: var(--ambar);
+}
+
+/* ---------- Botones: módulos rectos ---------- */
 button {
-    --cara: var(--hoja);
-    --lado: var(--linea);
-    min-height: 44px;
-    padding: 6px 16px 8px;
-    border: 0;
-    border-radius: var(--canto);
-    background: var(--cara);
-    box-shadow:
-        inset 0 0 0 1px var(--lado),
-        inset 0 -4px 0 var(--lado);
-    color: var(--tinta);
-    font: 700 15px/1.2 var(--texto);
+    min-height: 46px;
+    padding: 0 18px;
+    border: 1px solid var(--linea-2);
+    border-radius: 0;
+    background: var(--pieza);
+    color: var(--hueso);
+    font: 550 17px/1.15 var(--letra);
     cursor: pointer;
+    transition:
+        background-color 0.15s,
+        border-color 0.15s;
 }
 
 button:hover:not(:disabled) {
-    filter: brightness(0.96);
+    border-color: var(--hueso);
+    background: #29292d;
 }
 
 button:active:not(:disabled) {
-    padding-block: 8px 6px;
-    box-shadow:
-        inset 0 0 0 1px var(--lado),
-        inset 0 2px 0 var(--lado);
+    transform: scale(0.98);
 }
 
 button:disabled {
+    border-color: var(--linea);
+    background: transparent;
+    color: #808087;
     cursor: not-allowed;
-    color: #75829a;
-    --cara: #eef1f4;
-    --lado: #d2d9e1;
 }
 
-button.principal:not(:disabled) {
-    --cara: var(--tinta);
-    --lado: #050b19;
-    color: #fff;
+button.principal:not(:disabled),
+button[aria-pressed='true']:not(:disabled) {
+    border-color: var(--hueso);
+    background: var(--hueso);
+    color: var(--negro);
 }
 
 button.principal:hover:not(:disabled) {
-    filter: brightness(1.2);
-}
-
-button.secundario {
-    font-weight: 600;
-}
-
-button[aria-pressed='true']:not(:disabled) {
-    --cara: var(--tinta);
-    --lado: #050b19;
-    color: #fff;
+    background: #fff;
 }
 
 button.enlace {
-    min-height: 40px;
-    padding: 0 8px;
+    min-height: 44px;
+    padding: 0 6px;
+    border: 0;
     background: none;
-    box-shadow: none;
-    font-weight: 600;
     text-decoration: underline;
-    text-decoration-color: var(--linea);
-    text-underline-offset: 4px;
+    text-decoration-color: var(--linea-2);
+    text-underline-offset: 5px;
 }
 
 button.enlace:hover {
@@ -173,11 +160,10 @@ button.enlace:hover {
 button.icono {
     display: grid;
     place-items: center;
-    width: 44px;
+    width: 46px;
     padding: 0;
+    border-color: transparent;
     background: none;
-    box-shadow: none;
-    color: inherit;
 }
 
 button.icono svg {
@@ -185,32 +171,81 @@ button.icono svg {
     fill: none;
     stroke: currentcolor;
     stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+}
+
+/* Botón redondo: la acción que pone algo en marcha */
+.redondo {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 4px;
+    width: var(--d, 128px);
+    height: var(--d, 128px);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    font-size: 23px;
+    font-weight: 600;
+    line-height: 1.05;
+    text-align: center;
+    transition:
+        transform 0.12s,
+        box-shadow 0.3s;
+}
+
+.redondo:not(:disabled),
+.redondo:hover:not(:disabled) {
+    background: radial-gradient(circle at 50% 30%, #ff4a37, var(--rojo) 46%, #8d0000);
+    box-shadow:
+        0 0 0 7px var(--negro),
+        0 0 0 10px var(--hueso),
+        0 0 0 17px var(--negro),
+        0 0 46px 20px rgb(230 0 0 / 38%);
+    color: #fff;
+}
+
+.redondo:hover:not(:disabled) {
+    box-shadow:
+        0 0 0 7px var(--negro),
+        0 0 0 10px #fff,
+        0 0 0 17px var(--negro),
+        0 0 70px 30px rgb(230 0 0 / 55%);
+}
+
+.redondo:active:not(:disabled) {
+    transform: scale(0.94);
+}
+
+.redondo:disabled {
+    background: #2a2a2e;
+    box-shadow:
+        0 0 0 7px var(--negro),
+        0 0 0 10px var(--linea-2),
+        0 0 0 17px var(--negro);
+    color: #a0a0a6;
 }
 
 input[type='text'],
 input[type='number'],
 select,
 textarea {
-    min-height: 44px;
+    min-height: 46px;
     padding: 0 12px;
-    border: 1px solid #8492a5;
-    border-radius: var(--canto);
-    background-color: #fff;
-    color: var(--tinta);
-    font: 600 15px var(--texto);
+    border: 1px solid var(--linea-2);
+    border-radius: 0;
+    background-color: #0b0b0c;
+    color: var(--hueso);
+    font: 500 17px var(--letra);
 }
 
 ::placeholder {
-    color: #67758c;
-    font-weight: 500;
+    color: #909096;
 }
 
 input[type='checkbox'] {
-    width: 22px;
-    height: 22px;
-    accent-color: var(--tinta);
+    width: 24px;
+    height: 24px;
+    accent-color: var(--hueso);
 }
 
 .fila {
@@ -221,140 +256,136 @@ input[type='checkbox'] {
 }
 
 .nota {
+    max-width: 66ch;
     color: var(--suave);
-    font-size: 14px;
-    max-width: 68ch;
+    font-size: 16px;
 }
 
 kbd {
     display: inline-block;
-    min-width: 22px;
+    min-width: 24px;
     margin-right: 3px;
-    padding: 1px 5px;
-    border-radius: 4px;
-    box-shadow: inset 0 0 0 1px currentcolor;
-    font: 600 12px/1.4 var(--texto);
+    padding: 0 6px;
+    border: 1px solid currentcolor;
+    font: 550 14px/1.5 var(--letra);
     text-align: center;
 }
 
-/* ---------- Barra ---------- */
+/* ---------- Barra: la navegación, en el eje ---------- */
 .barra {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    gap: 8px 24px;
-    height: 52px;
+    height: 56px;
     padding: 0 20px;
-    background: var(--tinta);
-    color: #fff;
+    border-bottom: 1px solid var(--linea);
+    background: #0b0b0d;
 }
 
 .marca {
-    color: inherit;
-    font: 400 18px/1 var(--rotulo);
+    font-size: 21px;
+    font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
 }
 
 .marca span {
-    margin-right: 8px;
-    color: var(--amarillo);
+    margin-right: 10px;
+    color: var(--rojo);
+    font-size: 21px;
+    font-weight: 400;
 }
 
 .pantallas {
     display: flex;
-    align-self: stretch;
+    border: 1px solid var(--linea-2);
 }
 
 .pantalla {
     display: grid;
     place-items: center;
-    padding: 0 20px;
-    color: #c9d3e6;
-    font-weight: 700;
+    width: 112px;
+    height: 42px;
+    font-size: 18px;
+    font-weight: 600;
     text-decoration: none;
 }
 
 .pantalla:hover {
-    color: #fff;
+    background: var(--pieza);
 }
 
 .pantalla.activa {
-    background: var(--gris);
-    color: var(--tinta);
-}
-
-.en-dojo .pantalla.activa {
-    background: #fff;
+    background: var(--hueso);
+    color: var(--negro);
 }
 
 .barra-der {
     display: flex;
     align-items: center;
-    gap: 4px;
-    margin-left: auto;
-}
-
-.barra :focus-visible {
-    outline-color: var(--amarillo);
-    outline-offset: -4px;
-    box-shadow: none;
+    justify-content: flex-end;
+    gap: 6px;
 }
 
 .interruptor {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 9px;
     min-height: 44px;
     padding: 0 8px;
-    font-size: 14px;
-    font-weight: 600;
+    font-size: 16px;
+    font-weight: 500;
     cursor: pointer;
 }
 
 .interruptor input {
     appearance: none;
-    width: 34px;
+    width: 38px;
     height: 20px;
     margin: 0;
-    border-radius: 10px;
-    background: radial-gradient(circle at 10px 50%, #fff 6.5px, transparent 7px) #56668a;
+    border: 1px solid var(--linea-2);
+    background: linear-gradient(var(--linea-2), var(--linea-2)) 3px 50% / 14px 12px no-repeat;
     cursor: pointer;
 }
 
 .interruptor input:checked {
-    background: radial-gradient(circle at 24px 50%, var(--tinta) 6.5px, transparent 7px) var(--amarillo);
+    border-color: var(--hueso);
+    background: linear-gradient(var(--hueso), var(--hueso)) 19px 50% / 14px 12px no-repeat;
 }
 
 .aviso {
     padding: 10px 20px;
-    background: var(--rojo);
-    color: #fff;
-    font-weight: 600;
+    background: var(--hueso);
+    color: var(--negro);
+    font-weight: 550;
+    text-align: center;
 }
 
-/* ---------- Placas: las dos mitades ---------- */
+/* ---------- Placas: los dos robots, en espejo ---------- */
 .placas {
     display: grid;
     grid-template-columns: 1fr 1fr;
+    border-bottom: 1px solid var(--linea);
+    background: var(--panel);
 }
 
 .placa {
     display: flex;
     align-items: center;
-    gap: 6px 24px;
+    gap: 6px 26px;
     min-width: 0;
+    min-height: 76px;
     padding: 10px 20px;
-}
-
-.placa.azul {
-    --campo: var(--azul);
-    background: var(--azul);
-    color: #fff;
+    box-shadow: inset 0 -5px 0 var(--robot);
 }
 
 .placa.amarillo {
-    --campo: var(--amarillo);
-    background: var(--amarillo);
+    flex-direction: row-reverse;
+    text-align: right;
+}
+
+.placa + .placa {
+    border-left: 1px solid var(--linea);
 }
 
 .placa-quien {
@@ -363,15 +394,25 @@ kbd {
 }
 
 .nombre {
-    font: 400 24px/1.15 var(--rotulo);
+    color: var(--robot-claro);
+    font-size: 29px;
+    font-weight: 600;
+    line-height: 1.05;
 }
 
 .placa-estado {
     display: flex;
     flex-wrap: wrap;
     gap: 0 14px;
-    font-size: 14px;
-    font-weight: 600;
+    font-size: 16px;
+}
+
+.amarillo .placa-estado {
+    justify-content: flex-end;
+}
+
+.placa-lleva {
+    color: var(--suave);
 }
 
 .placa-aviso:empty,
@@ -381,18 +422,22 @@ kbd {
 
 .placa-aviso {
     width: fit-content;
-    margin-top: 6px;
-    padding: 5px 10px;
-    border-radius: 4px;
-    background: var(--tinta);
-    color: #fff;
-    font-size: 14px;
-    font-weight: 600;
+    margin: 6px 0 4px;
+    padding: 5px 12px;
+    background: var(--hueso);
+    color: var(--negro);
+    font-size: 16px;
+    font-weight: 550;
+}
+
+.amarillo .placa-aviso {
+    margin-left: auto;
 }
 
 .placa-modo {
     display: none;
-    gap: 18px;
+    gap: 20px;
+    text-align: center;
 }
 
 .placa.en-marcha .placa-modo {
@@ -400,12 +445,15 @@ kbd {
 }
 
 .placa-modo dt {
-    font-size: 12px;
+    color: var(--suave);
+    font-size: 14px;
     line-height: 1.2;
 }
 
 .placa-modo dd {
-    font-weight: 800;
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.2;
 }
 
 .placa-modo dd::first-letter {
@@ -417,39 +465,50 @@ kbd {
     gap: 8px;
 }
 
-.placa .btn-conectar:not(.sobre-color) {
-    --lado: rgb(20 32 58 / 35%);
+.placa .btn-conectar:not(.sobre-color, :disabled) {
+    border-color: var(--hueso);
+    background: var(--hueso);
+    color: var(--negro);
 }
 
-button.sobre-color:not(:disabled) {
-    background: transparent;
-    box-shadow: inset 0 0 0 2px currentcolor;
-    color: inherit;
+/* ---------- Escenario 3D ---------- */
+.escenario {
+    position: relative;
+    overflow: hidden;
+    background: var(--negro);
+}
+
+.escenario canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
 }
 
 /* ---------- Ventanas ---------- */
 .ventana {
-    width: min(480px, calc(100vw - 32px));
+    width: min(500px, calc(100vw - 32px));
     max-height: calc(100dvh - 32px);
-    padding: 24px;
-    border: 0;
-    border-top: 10px solid var(--tinta);
-    border-radius: var(--canto);
-    background: #fff;
-    color: var(--tinta);
+    padding: 26px;
+    border: 2px solid var(--hueso);
+    border-radius: 0;
+    background: #0b0b0d;
+    color: var(--hueso);
 }
 
 .ventana::backdrop {
-    background: rgb(20 32 58 / 70%);
+    background: rgb(0 0 0 / 82%);
 }
 
 .ventana h2 {
-    font: 400 22px/1.2 var(--rotulo);
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.15;
 }
 
 .ventana > * + *,
 .ventana form > * + * {
-    margin-top: 14px;
+    margin-top: 16px;
 }
 
 .ventana input[type='text'] {
@@ -463,12 +522,12 @@ button.sobre-color:not(:disabled) {
 .config-datos div {
     display: grid;
     grid-template-columns: 110px 1fr;
-    padding: 8px 0;
-    border-bottom: 1px solid var(--gris-2);
+    padding: 9px 0;
+    border-bottom: 1px solid var(--linea);
 }
 
 .config-datos dd {
-    font-weight: 700;
+    font-weight: 550;
 }
 
 .editor {
@@ -478,9 +537,9 @@ button.sobre-color:not(:disabled) {
 .editor textarea {
     width: 100%;
     height: min(62dvh, 640px);
-    padding: 12px;
+    padding: 14px;
     resize: vertical;
-    font: 13px/1.55 var(--codigo);
+    font: 14px/1.55 var(--codigo);
     tab-size: 4;
 }
 
@@ -496,11 +555,16 @@ button.sobre-color:not(:disabled) {
     .placa-botones {
         margin-left: auto;
     }
+
+    .placa.amarillo .placa-botones {
+        margin: 0 auto 0 0;
+    }
 }
 
 @media (max-width: 720px) {
     .barra {
-        gap: 0 12px;
+        grid-template-columns: auto 1fr auto;
+        gap: 8px;
         padding: 0 8px 0 12px;
     }
 
@@ -513,19 +577,22 @@ button.sobre-color:not(:disabled) {
         font-size: 20px;
     }
 
-    .pantalla {
-        padding: 0 14px;
+    .pantallas {
+        justify-self: center;
     }
 
-    .interruptor span {
-        font-size: 12px;
+    .pantalla {
+        width: 74px;
+        font-size: 17px;
     }
 
     .interruptor {
         flex-direction: column;
-        gap: 0;
         justify-content: center;
-        padding: 0 4px;
+        gap: 2px;
+        padding: 0 3px;
+        font-size: 13px;
+        line-height: 1;
     }
 
     #pantalla-completa {
@@ -533,23 +600,16 @@ button.sobre-color:not(:disabled) {
     }
 
     .placa {
-        flex-direction: column;
-        align-items: stretch;
-        justify-content: space-between;
-        padding: 10px 12px;
-    }
-
-    .placa-quien {
-        flex: 1;
-    }
-
-    .placa-botones {
-        flex-direction: column;
-        margin-left: 0;
+        padding: 10px 12px 16px;
     }
 
     .nombre {
-        font-size: 20px;
+        font-size: 24px;
+    }
+
+    .placa-botones,
+    .placa-botones button {
+        width: 100%;
     }
 }
 

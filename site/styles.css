@@ -7,7 +7,9 @@
 }
 
 .pagina h1 {
-    font: 400 clamp(32px, 6vw, 52px)/1.1 var(--rotulo);
+    font-size: clamp(34px, 6vw, 56px);
+    font-weight: 600;
+    line-height: 1.05;
 }
 
 .entrada {
@@ -17,7 +19,8 @@
 
 .pagina h2 {
     margin: 36px 0 8px;
-    font: 400 20px/1.2 var(--rotulo);
+    font-size: 24px;
+    font-weight: 600;
 }
 
 .pagina dl {
@@ -33,7 +36,7 @@
 }
 
 .pagina dt {
-    font-weight: 800;
+    font-weight: 600;
 }
 
 .pagina footer {

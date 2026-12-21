@@ -12,6 +12,7 @@ import {
 import { Status, hasStatus } from '../../src/protocol/ble-pybricks.ts';
 import { HubSession } from '../../src/session/hub-session.ts';
 import { PROGRAMAS_REPO } from '../programas.js';
+import { crearEscena } from '../escena.js';
 import * as sonido from './sonido.js';
 import { fijarAjuste, subirPrograma } from '../subida.js';
 import { preguntar } from '../dialogo.js';
@@ -20,7 +21,6 @@ import { crearMando } from '../banco/mando.js';
 import { crearAsistente, estadoDesdePy } from '../asistente/asistente.js';
 
 const $ = (id) => document.getElementById(id);
-const SVG = 'http://www.w3.org/2000/svg';
 const encoder = new TextEncoder();
 
 const TITULO = { azul: 'Azul', amarillo: 'Amarillo' };
@@ -133,81 +133,19 @@ function cartel(texto, detalle = '', ms = 1500, color = '') {
     }, ms);
 }
 
-// ---------- Tatami: el marcador del combate ----------
-// Es el tatami de verdad visto desde arriba (Ø 100 cm). El borde rojo se vacía con el tiempo.
-// Los robots están dibujados en la salida: su posición real no se conoce. Lo que sí es real son
-// las ondas de cada uno (cuanto más cerca ve al rival, más ondas), si está tumbado y si está hackeado.
-const K = 236 / 500; // unidades del dibujo por milímetro
-const CX = 260;
-const CY = 260;
-const Y_ROBOTS = 352;
-const RADIO_BORDE = 478 * K;
-
-function el(tag, attrs, padre) {
-    const e = document.createElementNS(SVG, tag);
-    for (const [k, v] of Object.entries(attrs)) {
-        e.setAttribute(k, String(v));
-    }
-    padre?.append(e);
-    return e;
-}
-
-const sprites = {};
-function dibujarRadar() {
-    const svg = $('radar');
-    el('circle', { class: 'tat-canto', cx: CX, cy: CY, r: 254 }, svg);
-    el('circle', { class: 'tat-suelo', cx: CX, cy: CY, r: 500 * K }, svg);
-    for (const [r, clase] of [[150, 'verde'], [300, 'azul'], [400, 'amarilla']]) {
-        el('circle', { class: `tat-linea ${clase}`, cx: CX, cy: CY, r: r * K }, svg);
-    }
-    el('circle', { class: 'tat-borde', cx: CX, cy: CY, r: RADIO_BORDE }, svg);
-    el('circle', { id: 'tiempo', class: 'tat-tiempo', cx: CX, cy: CY, r: RADIO_BORDE, pathLength: 1, transform: `rotate(-90 ${CX} ${CY})` }, svg);
-
-    sprites.azul = robotSvg(svg, CX - 128, 1, 'azul');
-    sprites.amarillo = robotSvg(svg, CX + 128, -1, 'amarillo');
-
-    el('text', { id: 'estado-combate', class: 'tat-estado', x: CX, y: 122 }, svg);
-    el('text', { id: 'reloj', class: 'tat-reloj', y: 256 }, svg);
-}
-
-// Robot visto desde arriba, mirando al rival. `s` = 1 mira a la derecha, -1 a la izquierda.
-function robotSvg(svg, x, s, id) {
-    const g = el('g', { class: `robot ${id} desconectado`, transform: `translate(${x} ${Y_ROBOTS}) scale(${s} 1)` }, svg);
-    const ondas = el('g', { class: 'ondas' }, g);
-    for (let i = 0; i < 5; i++) {
-        const r = 14 + i * 12;
-        el('path', { d: `M${34 + r * 0.8} ${-r * 0.6}A${r} ${r} 0 0 1 ${34 + r * 0.8} ${r * 0.6}` }, ondas);
-    }
-    const cuerpo = el('g', { class: 'cuerpo' }, g);
-    for (const y of [-34, 24]) el('rect', { class: 'goma', x: -16, y, width: 30, height: 10, rx: 3 }, cuerpo);
-    const arma = el('g', { class: 'arma' }, cuerpo);
-    if (id === 'azul') {
-        el('path', { class: 'gris', d: 'M24-14h10v28H24z' }, arma);
-        el('path', { class: 'gris', d: 'M34-26h9l5 6v40l-5 6h-9z' }, arma);
-    } else {
-        el('path', { class: 'gris', d: 'M8-4h32v8H8z' }, arma);
-        el('path', { class: 'gris', d: 'M36-13h13v26H36z' }, arma);
-    }
-    el('rect', { class: 'chasis', x: -30, y: -24, width: 58, height: 48, rx: 5 }, cuerpo);
-    for (const cx of [-18, -1, 16]) for (const cy of [-12, 12]) el('circle', { class: 'boton', cx, cy, r: 6 }, cuerpo);
-    return g;
-}
+// ---------- Escenario 3D: el mismo para el Taller y el Dojo ----------
+// Sin 3D (navegador antiguo) la app funciona igual: solo falta el dibujo.
+const escena = crearEscena();
 
 function pintarTiempo() {
     const total = tiempoInicial();
     const parte = total > 0 ? Math.max(0, Math.min(1, combate.restante / total)) : 1;
-    const aro = $('tiempo');
-    aro.style.strokeDasharray = `${parte} 1`;
-    aro.style.visibility = parte === 0 ? 'hidden' : '';
-    aro.classList.toggle('final', total > 0 && combate.restante <= 10 && combate.estado === 'combate');
-    // Cada cifra en su sitio, para que el reloj no baile al cambiar los números
-    const texto = formatoReloj(combate.restante);
+    const apurando = total > 0 && combate.restante <= 10 && combate.estado === 'combate';
+    escena?.tiempo(parte, apurando); // el borde rojo del tatami se vacía con el tiempo
     const reloj = $('reloj');
-    if (reloj.textContent === texto) return;
-    const anchos = [...texto].map((c) => (c === ':' ? 36 : 95));
-    let x = CX - anchos.reduce((a, b) => a + b, 0) / 2;
-    reloj.setAttribute('x', anchos.map((w) => ((x += w) - w / 2).toFixed(1)).join(' '));
-    reloj.textContent = texto;
+    reloj.classList.toggle('final', apurando);
+    const texto = formatoReloj(combate.restante);
+    if (reloj.textContent !== texto) reloj.textContent = texto;
 }
 
 // ---------- Mensajes de los robots ----------
@@ -283,7 +221,7 @@ function telemetria(robot, linea) {
         poner(robot, 'dist', mm >= 2000 ? 'no lo ve' : `${mm} mm`, mm < 150);
         // Vúmetro: más segmentos cuanto más cerca está el rival
         const n = mm >= 2000 ? 0 : Math.round(10 * (1 - Math.min(mm, RADAR_MAX_MM) / RADAR_MAX_MM));
-        [...sprites[robot.id].querySelectorAll('.ondas path')].forEach((o, i) => o.classList.toggle('on', i < Math.ceil(n / 2)));
+        escena?.ondas(robot.id, Math.ceil(n / 2));
         for (const vu of campo(robot, 'vu')) [...vu.children].forEach((s, i) => s.classList.toggle('on', i < n));
     }
     // LED ARMA: se enciende cuando el jugador pulsa el arma (contador gol del hub;
@@ -292,9 +230,7 @@ function telemetria(robot, linea) {
     const pulsada = d.gol !== undefined ? robot.golAnt !== null && Number(d.gol) !== robot.golAnt : robot.armaAnt !== null && Math.abs(armaAhora - robot.armaAnt) >= GIRO_ARMA_DEG;
     if (d.gol !== undefined) robot.golAnt = Number(d.gol);
     if (pulsada) {
-        const sprite = sprites[robot.id];
-        sprite.classList.add('golpea');
-        setTimeout(() => sprite.classList.remove('golpea'), 220);
+        escena?.golpe(robot.id);
         for (const led of campo(robot, 'led-arma')) {
             led.classList.add('on');
             clearTimeout(led.apagar);
@@ -342,14 +278,14 @@ function telemetria(robot, linea) {
         suceso(robot.id, `se ha levantado (${Math.round((performance.now() - robot.volcadoDesde) / 1000)} s tumbado)`);
         robot.volcadoDesde = null;
     }
-    sprites[robot.id].classList.toggle('caido', caido);
+    escena?.robot(robot.id, { caido, cab: adelante, lad: derecha, vel: Number(d.vel) || 0, giro: Number(d.giro) || 0 });
     const hack = Number(d.hack ?? 0);
     poner(robot, 'hack', hack > 0 ? (HACKEOS[hack] ?? '').toUpperCase() : 'Sin hackeo', hack > 0);
     for (const caja of campo(robot, 'hack-anim')) {
         caja.classList.toggle('activo', hack > 0);
         caja.dataset.hack = String(hack);
     }
-    sprites[robot.id].classList.toggle('hackeado', hack > 0);
+    escena?.robot(robot.id, { hack: hack > 0 });
     detectarPoderes(robot, d);
 }
 
@@ -546,7 +482,8 @@ function actualizarRobot(robot) {
         e.textContent = estado;
         e.classList.toggle('ok', conectado && robot.enMarcha);
     }
-    sprites[robot.id]?.classList.toggle('desconectado', !conectado);
+    escena?.robot(robot.id, conectado && robot.enMarcha ? { conectado } : { conectado, vel: 0, giro: 0, hack: false, caido: false, cab: 0, lad: 0 });
+    if (!conectado) escena?.ondas(robot.id, 0);
     if (robot.col) {
         robot.col.querySelector('[data-accion="arrancar"]').disabled = !conectado || robot.enMarcha;
         robot.col.querySelector('[data-accion="parar"]').disabled = !conectado || !robot.enMarcha;
@@ -918,8 +855,9 @@ function pintarCombate() {
     $('hajime').hidden = combate.estado === 'combate' || combate.estado === 'fin';
     $('pausa').hidden = $('pausa').disabled;
     $('pausa').classList.toggle('menor', combate.estado === 'pausa');
+    $('pausa').classList.toggle('redondo', combate.estado !== 'pausa');
     $('reiniciar').textContent = combate.estado === 'fin' ? 'Otro combate' : 'Empezar de nuevo';
-    $('reiniciar').classList.toggle('gigante', combate.estado === 'fin');
+    $('reiniciar').classList.toggle('redondo', combate.estado === 'fin');
     $('reiniciar').classList.toggle('secundario', combate.estado !== 'fin');
     $('reiniciar').hidden = combate.estado === 'preparados' && combate.historial.length === 0;
     $('deshacer').hidden = $('deshacer').disabled;
@@ -1212,6 +1150,7 @@ function mostrarVista() {
     $('vista-taller').hidden = vista !== 'taller';
     $('vista-dojo').hidden = vista !== 'dojo';
     document.querySelector('.app').classList.toggle('en-taller', vista === 'taller');
+    escena?.mover($(`escenario-${vista}`));
     document.querySelector('.app').classList.toggle('en-dojo', vista === 'dojo');
     for (const a of document.querySelectorAll('.pantalla')) {
         const activa = a.dataset.vista === vista;
@@ -1227,7 +1166,6 @@ window.addEventListener('beforeunload', (e) => {
 });
 
 // ---------- Arranque ----------
-dibujarRadar();
 dibujarOrbes();
 pintarCombate();
 reiniciarPoderes();
